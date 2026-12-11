@@ -235,7 +235,7 @@ export function Group() {
 
       <div
         ref={root}
-        className="grid h-full min-h-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-[2%] phone:grid-cols-1 phone:grid-rows-[auto_minmax(0,1fr)] phone:gap-y-[1.2em] tablet:grid-cols-1 tablet:grid-rows-[auto_minmax(0,1fr)] tablet:gap-y-[2.2em] short:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] short:gap-x-[5%]"
+        className="grid h-full min-h-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-[2%] phone:grid-cols-1 phone:grid-rows-[auto_minmax(0,1fr)] phone:gap-y-[1.2em] phone:pt-[clamp(0.4rem,2vh,1.4rem)] tablet:grid-cols-1 tablet:grid-rows-[auto_minmax(0,1fr)] tablet:gap-y-[2.2em] short:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] short:gap-x-[5%]"
       >
         {/* LEFT — every piece of copy. */}
         <div className="flex min-h-0 flex-col justify-center gap-[min(2em,3.2vh)] phone:gap-[0.9em] phone-sm:gap-[0.7em] tablet:gap-[1.3em] short:gap-[0.5em] low:gap-[0.9em]">
@@ -345,7 +345,7 @@ export function Group() {
         </div>
 
         {/* RIGHT — the framed print. */}
-        <div data-rise className="flex h-full min-h-0 items-center justify-center py-[4vh] [container-type:size] phone:items-start phone:py-0 phone:pb-[3rem] tablet:items-start tablet:py-0 tablet:pb-[3.6rem] short:pb-[2.6rem] short:pt-[1.4rem]">
+        <div data-rise className="flex h-full min-h-0 items-center justify-center py-[4vh] [container-type:size] phone:items-center phone:py-0 phone:pb-[0.6rem] tablet:items-start tablet:py-0 tablet:pb-[3.6rem] short:pb-[2.6rem] short:pt-[1.4rem]">
           <ImageFrame images={c.images} />
         </div>
       </div>

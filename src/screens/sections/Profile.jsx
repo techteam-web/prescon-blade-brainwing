@@ -248,7 +248,7 @@ export function Profile() {
         </div>
 
         <div className="relative flex min-h-0 min-w-0 flex-col justify-center overflow-hidden">
-          <div className="flex min-h-0 flex-col justify-center gap-[min(2.2em,2.6vh)]">
+          <div className="flex min-h-0 flex-col justify-center gap-[min(2.2em,2.6vh)] max-[320px]:gap-[0.7em]">
             <SectionTitle id="profile" />
 
             {/* On a landscape phone the two headline lines run on as one (inline-block,
@@ -265,7 +265,7 @@ export function Profile() {
               <span data-profile-rule aria-hidden="true" className="mt-[0.3em] block h-px w-[32%] bg-blade-copper short:mt-[0.5em]" />
             </div>
 
-            <p data-rise className="max-w-[54ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption">
+            <p data-rise className="max-w-[54ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption max-[320px]:text-[0.7rem] max-[320px]:leading-[1.35]">
               {c.body}
             </p>
 
@@ -275,12 +275,12 @@ export function Profile() {
               {c.floors.map((f) => (
                 <li
                   key={f.level}
-                  className="flex min-w-0 items-baseline gap-[0.9em] border-t border-blade-ink py-[min(1.1em,1.7vh)] first:border-t-0 max-md:gap-[0.5em] short:gap-[0.5em] short:py-[0.4em] short:[&:nth-child(2)]:border-t-0"
+                  className="flex min-w-0 items-baseline gap-[0.9em] border-t border-blade-ink py-[min(1.1em,1.7vh)] first:border-t-0 max-md:gap-[0.5em] max-[320px]:py-[0.45em] short:gap-[0.5em] short:py-[0.4em] short:[&:nth-child(2)]:border-t-0"
                 >
                   <span className="flex shrink-0 items-baseline">
                     <span aria-hidden="true" className="skew-blade mr-[0.35em] inline-block h-[0.85em] w-px bg-blade-copper/50" />
                     <span
-                      className={`text-stat font-bold tabular-nums short:text-[1.15rem] ${
+                      className={`text-stat font-bold tabular-nums short:text-[1.15rem] max-[320px]:text-[1.2rem] ${
                         f.level === '41F' ? 'text-blade-cream' : 'text-blade-copper'
                       }`}
                     >

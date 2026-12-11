@@ -73,8 +73,8 @@ function SlideBody({ slide }) {
                   <span aria-hidden="true" className="absolute -left-[1em] top-0 h-full w-px bg-blade-ink max-lg:hidden" />
                 )}
                 <Eyebrow>{col.eyebrow}</Eyebrow>
-                <span className="text-body font-medium text-blade-cream max-md:text-caption">{col.subtitle}</span>
-                <p className="text-[calc(var(--text-caption)*1.03)] text-blade-cream/70 3xl:text-[calc(var(--text-caption)*1.05)] max-md:text-[0.625rem]">{col.body}</p>
+                <span className="text-body font-medium text-blade-cream max-md:text-caption short:text-[0.7rem] short:leading-[1.2]">{col.subtitle}</span>
+                <p className="text-[calc(var(--text-caption)*1.03)] text-blade-cream/70 3xl:text-[calc(var(--text-caption)*1.05)] max-md:text-[0.625rem] short:text-[0.6rem] short:leading-[1.3]">{col.body}</p>
               </div>
             ))}
           </div>

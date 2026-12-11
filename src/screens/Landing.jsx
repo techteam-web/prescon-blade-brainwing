@@ -99,7 +99,7 @@ export function Landing() {
           ref={disclaimerRef}
           data-landing-disclaimer
           onMouseMove={onDisclaimerMove}
-          className="group/disclaimer relative max-w-[46ch] border border-blade-copper/35 bg-blade-black/45 px-[1.1em] py-[0.85em] backdrop-blur-[2px] max-md:max-w-none max-md:pr-[10.5rem] max-sm:py-[0.6em] max-sm:pr-[9rem] short:py-[0.6em] short:pr-[9rem]"
+          className="group/disclaimer relative max-w-[46ch] border border-blade-copper/35 bg-blade-black/45 px-[1.1em] py-[0.85em] backdrop-blur-[2px] max-md:max-w-none max-md:mb-[calc(var(--chrome-bottom)+0.9rem)] max-sm:py-[0.6em] short:mb-0 short:max-w-none short:py-[0.6em] short:pr-[11rem]"
         >
           <span
             aria-hidden="true"

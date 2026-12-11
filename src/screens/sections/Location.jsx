@@ -125,7 +125,7 @@ export function Location() {
       <div
         ref={panel}
         data-map-cover
-        className="glass absolute z-10 top-[calc(var(--screen-margin-x)+var(--chrome-top)+1.2em)] left-[var(--screen-margin)] flex max-h-[70%] w-[clamp(17rem,21vw,22rem)] min-w-0 flex-col gap-[0.9em] overflow-hidden p-[1.25em] 3xl:w-[25rem] max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[50%] max-md:w-auto max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:p-[1.1em] max-md:pb-[calc(var(--screen-margin)+var(--chrome-bottom))] short:left-[var(--screen-margin)] short:right-auto short:top-[calc(var(--screen-margin)+var(--chrome-top)+0.8em)] short:bottom-[calc(var(--screen-margin)+var(--chrome-bottom))] short:max-h-none short:w-[clamp(15rem,40vw,17rem)] short:border-x short:border-b short:p-[1em]"
+        className="glass absolute z-10 top-[calc(var(--screen-margin-x)+var(--chrome-top)+1.2em)] left-[var(--screen-margin)] flex max-h-[70%] w-[clamp(17rem,21vw,22rem)] min-w-0 flex-col gap-[0.9em] overflow-hidden p-[1.25em] 3xl:w-[25rem] max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[50%] max-md:w-auto max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:p-[1.1em] max-md:pb-[calc(var(--screen-margin)+var(--chrome-bottom)+0.6rem)] short:left-[var(--screen-margin)] short:right-auto short:top-[calc(var(--screen-margin)+var(--chrome-top)+0.8em)] short:bottom-[calc(var(--screen-margin)+var(--chrome-bottom))] short:max-h-none short:w-[clamp(15rem,40vw,17rem)] short:border-x short:border-b short:p-[1em]"
       >
         <div className="flex items-baseline justify-between gap-[1em] max-md:hidden short:flex">
           <SectionTitle id="location" />

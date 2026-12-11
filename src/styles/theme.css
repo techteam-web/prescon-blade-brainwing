@@ -190,6 +190,14 @@
   }
 }
 
+/* Portrait phones: the rail's buttons stand taller than 2.6rem here (their padding is
+   in em, the clamp's floor in rem), so every screen title sat a few px under them. */
+@media (max-width: 767.98px) and (min-height: 480.02px) {
+  :root {
+    --chrome-top: 3.4rem;
+  }
+}
+
 /* Landscape phones. The margin is a share of the WIDTH on every side, so on a screen
    twice as wide as it is tall, 4.5% top and bottom spends a fifth of the height on
    empty margin before the chrome bands take theirs. 3% keeps the frame's proportions

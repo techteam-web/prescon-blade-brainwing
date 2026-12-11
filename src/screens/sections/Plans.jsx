@@ -620,7 +620,7 @@ export function Plans() {
           remeasured off the rail, so it doesn't grow with the brand mark in the corner —
           this extra clearance is what actually keeps the plan panel's top edge (and the
           tower/plate cards it sizes to h-full) out from under it. */}
-      <div className="grid h-full min-h-0 grid-cols-[34fr_66fr] gap-[3%] pt-[1.8em] max-md:grid-cols-1 max-md:grid-rows-[44%_56%] max-md:gap-[2%]">
+      <div className="grid h-full min-h-0 grid-cols-[34fr_66fr] gap-[3%] pt-[1.8em] max-md:grid-cols-1 max-md:grid-rows-[44%_minmax(0,1fr)] max-md:gap-[2%]">
         <div className="flex min-h-0 flex-col gap-[1em]">
           <div ref={title}>
             <SectionTitle id="plans" />
