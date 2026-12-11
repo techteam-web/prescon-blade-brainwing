@@ -17,6 +17,18 @@ import { fetchRoute } from './routing';
 
 const HOME = { center: [PROJECT.lng, PROJECT.lat], zoom: 11.6, bearing: -18, pitch: 48 };
 
+// HOME.zoom frames the city on a 1920×1080 map. A zoom level is a scale, not a span, so
+// a 4K TV at the same zoom showed four times the area — Mumbai a small island in the
+// middle of the Deccan. Above that reference the HOME zoom steps in by log2 of how much
+// bigger the map is (area-wise, so ultrawide and tall screens are treated fairly):
+// +1 at 3840×2160, +0.4 at 2560×1440. Never below HOME.zoom — phones and laptops are
+// framed by padding (homePadding) instead.
+const HOME_REF_SIDE = Math.sqrt(1920 * 1080);
+const homeZoom = (el) => {
+  const side = el ? Math.sqrt(el.clientWidth * el.clientHeight) : 0;
+  return HOME.zoom + Math.max(0, Math.log2(side / HOME_REF_SIDE));
+};
+
 // The marker is a fixed-pixel HTML element, so its own on-screen size never moves with
 // the camera — zooming in on the neighbourhood left the tower exactly as big as it was
 // at the city-wide HOME view, reading as it shrinking relative to the roads and
@@ -118,6 +130,7 @@ export function BladeMap({ activeCategory, focusId, highlightId, onRoute }) {
         container: host.current,
         style: buildMapStyle(),
         ...HOME,
+        zoom: homeZoom(host.current),
         attributionControl: { compact: true },
         scrollZoom: true,
         dragRotate: true,
@@ -138,13 +151,25 @@ export function BladeMap({ activeCategory, focusId, highlightId, onRoute }) {
       // would never fire. That deadlock reads as a black map with no error at all.
       map.current = { maplibregl, m };
       m.resize();
+      m.setPadding(homePadding(host.current));
 
-      const ro = new ResizeObserver(() => m.resize());
+      const ro = new ResizeObserver(() => {
+        m.resize();
+        if (!routeActive.current) m.setPadding(homePadding(host.current));
+      });
       ro.observe(host.current);
       observer = ro;
 
       m.on('load', () => {
         if (cancelled) return;
+
+        // MapLibre opens the compact credit line on load. On a phone, or any map under
+        // 480px tall, that line runs across the middle of the map and over the place
+        // names — fold it back to its (i) button there; a tap still opens it.
+        const hostBox = host.current;
+        if (hostBox && (hostBox.clientWidth < 768 || hostBox.clientHeight < 480)) {
+          hostBox.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+        }
 
         m.addSource('corridors', { type: 'geojson', data: CORRIDORS, lineMetrics: true });
         m.addSource(ROUTE_SRC, { type: 'geojson', data: EMPTY });
@@ -228,7 +253,7 @@ export function BladeMap({ activeCategory, focusId, highlightId, onRoute }) {
           '<span class="blade-project__halo" data-halo></span>' +
           '<span class="blade-project__ring"></span>' +
           `<img class="blade-project__tower" src="${TOWER_ELEVATION.src}" alt="" />` +
-          '<img class="blade-project__label" src="/assets/tower/theblade.png" alt="The Blade" />';
+          '<img class="blade-project__label" src="/assets/tower/prescon-chambers-white.webp" alt="Prescon Chambers" />';
         new maplibregl.Marker({ element: projectEl, anchor: 'bottom' })
           .setLngLat([PROJECT.lng, PROJECT.lat])
           .addTo(m);
@@ -268,6 +293,45 @@ export function BladeMap({ activeCategory, focusId, highlightId, onRoute }) {
             .addTo(m);
           markers.current.set(l.id, el);
         }
+
+        // A label that would run past the map's edge — or under something laid over
+        // the map: the Location panel ([data-map-cover]) or the zoom buttons — reads on
+        // the other side of its dot instead. On a phone the map is narrow enough that a
+        // long name near the right edge (Basilica of Our Lady of the Mount) was cut
+        // mid-word, and on the smallest landscape phones Worli Naka's left-hand label
+        // went under the panel. Re-checked whenever the view settles or the map
+        // resizes; cheap — a handful of markers and covers.
+        const fitLabels = () => {
+          const box = m.getContainer().getBoundingClientRect();
+          const EDGE = 6;
+          const covers = [...document.querySelectorAll('[data-map-cover], .blade-map .maplibregl-ctrl-group')]
+            .map((c) => c.getBoundingClientRect())
+            .filter((r) => r.width > 0 && r.height > 0);
+          for (const el of markers.current.values()) {
+            const label = el.querySelector('.blade-landmark__label');
+            if (!label) continue;
+            const dot = el.getBoundingClientRect();
+            const cx = dot.left + dot.width / 2;
+            const cy = dot.top + dot.height / 2;
+            // The free run either side of the dot on its own row.
+            let left = box.left + EDGE;
+            let right = box.right - EDGE;
+            for (const c of covers) {
+              if (cy < c.top - 8 || cy > c.bottom + 8) continue;
+              if (c.right <= cx) left = Math.max(left, c.right + EDGE);
+              else if (c.left >= cx) right = Math.min(right, c.left - EDGE);
+            }
+            const need = 13 + label.offsetWidth;
+            const fitsRight = cx + need <= right;
+            const fitsLeft = cx - need >= left;
+            const wantsLeft = el.classList.contains('blade-landmark--label-left');
+            el.classList.toggle('blade-landmark--flip-left', !wantsLeft && !fitsRight && fitsLeft);
+            el.classList.toggle('blade-landmark--flip-right', wantsLeft && !fitsLeft && fitsRight);
+          }
+        };
+        fitLabels();
+        m.on('moveend', fitLabels);
+        m.on('resize', fitLabels);
 
         // Light travelling along each corridor, offset per corridor so they never march
         // in lockstep.
@@ -479,7 +543,13 @@ export function BladeMap({ activeCategory, focusId, highlightId, onRoute }) {
         // loads, and a 1.4s camera move to the position the camera is already in wastes
         // the entrance and fights the screen transition.
         if (hasFocused.current) {
-          m.easeTo({ ...HOME, duration: 1400, easing: (t) => 1 - Math.pow(1 - t, 3) });
+          m.easeTo({
+            ...HOME,
+            zoom: homeZoom(host.current),
+            padding: homePadding(host.current),
+            duration: 1400,
+            easing: (t) => 1 - Math.pow(1 - t, 3),
+          });
         }
         return;
       }
@@ -520,19 +590,34 @@ export function BladeMap({ activeCategory, focusId, highlightId, onRoute }) {
           // Preview the zoom fitBounds would pick, work out how tall the marker stands at
           // that zoom, and reserve that much top padding before doing the real, animated
           // fit — a route already using more top padding than that is left untouched.
+          // The camera carries a standing top padding at HOME (homePadding below), and
+          // MapLibre's fit adds that to the route's own padding — on a phone the two
+          // together no longer fit the map. So the fit is computed as if the standing
+          // padding were already gone (cleared and restored in the same tick, so
+          // nothing renders in between), and the flight then animates it away along
+          // with the move, rather than the view jumping when a destination is tapped.
+          // The flight back HOME restores it.
+          const NO_PADDING = { top: 0, bottom: 0, left: 0, right: 0 };
+          const standing = m.getPadding();
+          m.setPadding(NO_PADDING);
           const basePadding = fitPadding();
           const preview = m.cameraForBounds(bounds, { padding: basePadding, maxZoom: 15.5, pitch: 52 });
           const markerClearance =
             TOWER_HOME_HEIGHT * towerScale(preview?.zoom ?? m.getZoom(), ROUTE_TOWER_DAMPEN) + TOWER_LABEL_STACK;
           const padding = { ...basePadding, top: Math.max(basePadding.top, markerClearance + 24) };
+          const target = m.cameraForBounds(bounds, { padding, maxZoom: 15.5, pitch: 52 });
+          m.setPadding(standing);
 
-          m.fitBounds(bounds, {
-            duration: 1500,
-            padding,
-            maxZoom: 15.5,
-            pitch: 52,
-            easing: (t) => 1 - Math.pow(1 - t, 3),
-          });
+          // What fitBounds itself does with the same options (it flies unless `linear`).
+          if (target) {
+            m.flyTo({
+              ...target,
+              pitch: 52,
+              padding: NO_PADDING,
+              duration: 1500,
+              easing: (t) => 1 - Math.pow(1 - t, 3),
+            });
+          }
         })
         .catch((err) => {
           if (controller.signal.aborted) return;
@@ -557,7 +642,32 @@ export function BladeMap({ activeCategory, focusId, highlightId, onRoute }) {
 // double-count it and squeeze the route off screen entirely.
 function fitPadding() {
   const w = window.innerWidth;
+  // A landscape phone keeps the map full-bleed with the panel over its left side
+  // (Location.jsx), whatever its width — frame the route to the right of the panel.
+  if (window.innerHeight <= 480) return { top: 70, bottom: 50, left: Math.min(320, w * 0.48), right: 60 };
   if (w < 768) return { top: 96, bottom: 56, left: 28, right: 28 };
   if (w < 1280) return { top: 110, bottom: 150, left: 330, right: 80 };
   return { top: 130, bottom: 150, left: 430, right: 110 };
+}
+
+// The top rail (MENU/HOME, the lockup) is drawn over the top of the map, and at HOME the
+// tower marker stands TOWER_HOME_HEIGHT + TOWER_LABEL_STACK px above the project's own
+// point, which the camera centres. On a phone, where the map is only the top half of
+// the screen, that put the marker's label under the HOME button. Pad the top of the
+// camera by just enough that the whole marker clears the rail: the centre then sits
+// halfway between the padding and the bottom edge. On a desktop the map is tall enough
+// that this works out to no padding at all. The rail's height is read through a probe
+// so it is the same calc() every screen insets by, not a copy of its numbers.
+function homePadding(host) {
+  const h = host?.clientHeight ?? 0;
+  if (!h) return { top: 0, bottom: 0, left: 0, right: 0 };
+  const probe = document.createElement('div');
+  probe.style.cssText =
+    'position:absolute;visibility:hidden;pointer-events:none;width:calc(var(--screen-margin) + var(--chrome-top))';
+  document.body.appendChild(probe);
+  const railBottom = probe.getBoundingClientRect().width;
+  probe.remove();
+  const clearance = railBottom + TOWER_HOME_HEIGHT + TOWER_LABEL_STACK + 12;
+  const top = Math.max(0, Math.min(h * 0.6, 2 * clearance - h));
+  return { top, bottom: 0, left: 0, right: 0 };
 }

@@ -237,7 +237,7 @@ export function TowerElevation({
           src={TOWER_ELEVATION.src}
           width={TOWER_ELEVATION.width}
           height={TOWER_ELEVATION.height}
-          alt="The Blade by Prescon — tower elevation"
+          alt="Prescon Chambers — tower elevation"
           decoding="async"
           className="absolute inset-0 h-full w-full"
           style={{ transform: horizontal ? 'rotate(-90deg)' : undefined }}

@@ -3,3 +3,27 @@
 @import './styles/base.css';
 @import './styles/map.css';
 @import './styles/plans.css';
+
+/* Disjoint layout bands for screens that need more than width breakpoints. The site's
+   existing short-screen rule is max-height: 480px (landscape phones), so the other bands
+   start just above it — a screen is in exactly one of phone / tablet / short, or none. */
+@custom-variant phone (@media (max-width: 767.98px) and (min-height: 480.02px));
+@custom-variant tablet {
+  @media (min-width: 768px) and (max-width: 1023.98px) and (min-height: 480.02px) {
+    @slot;
+  }
+  /* Portrait tablets wider than 1024 (iPad Pro 12.9" upright) stack too. */
+  @media (min-width: 1024px) and (orientation: portrait) {
+    @slot;
+  }
+}
+@custom-variant short (@media (max-height: 480px));
+/* Small phones (iPhone SE and similar): a phone screen with little height to spare.
+   Defined after `phone` so it wins where both set the same property. */
+@custom-variant phone-sm (@media (max-width: 767.98px) and (min-height: 480.02px) and (max-height: 700px));
+/* The shortest landscape phones (568×320, iPhone SE 1st gen class). Defined after
+   `short` so it wins where both set the same property. */
+@custom-variant tiny (@media (max-height: 360px));
+/* Short laptops and small desktop windows (1024×576 and the like): a desktop-width
+   layout with little height to spare. Starts just above `short`'s 480px. */
+@custom-variant low (@media (min-width: 768px) and (min-height: 480.02px) and (max-height: 640px));

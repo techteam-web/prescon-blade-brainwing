@@ -11,7 +11,8 @@
 export const AMENITY_GALLERY = [
   'amenity-13', // The Upper Retreat — 12F
   'amenity-14', // The Members' Lounge — 13F
-  'amenity-15', // The Crown — 41F
+  'amenity-15', // The Sky Chambers — 41F
+  'gallery-lobby', // The Arrival Gallery — Ground Floor (ENTRANCE LOBBY- FINAL REVISED.jpg)
 ];
 
 // Maps a render id above to its matching CONTENT.gallery entry (src/data/content.js),
@@ -22,6 +23,7 @@ export const AMENITY_PANEL_BY_RENDER = {
   'amenity-13': 'retreat',
   'amenity-14': 'lounge',
   'amenity-15': 'crown',
+  'gallery-lobby': 'arrival',
 };
 
 // The plate under each Gallery slide — reference screenshot: a title, then "ARTIST'S
@@ -57,7 +59,20 @@ export const GALLERY_CAPTIONS = {
   '6-view-6': "Birds Eye View",
   '7-view-7': "North View Elevation",
   '8-view-8': "Arrival Lounge",
-  '9-view-9': "Water Feature"
+  '9-view-9': "Water Feature",
+  'gallery-west-day': 'West Facade View',
+  'gallery-west-dusk': 'West Facade View at Dusk',
+  'gallery-aerial': "Bird's Eye View",
+  'gallery-north': 'North View Elevation',
+  'gallery-worms-eye': "Worm's Eye View",
+  'gallery-ramp-parking': 'Multi-Level Ramp Parking',
+  'gallery-arrival': 'Arrival Lounge',
+  'gallery-lobby': 'Entrance Lobby',
+  'gallery-lobby-2': 'Entrance Lobby',
+  'gallery-edeck': 'E-Deck',
+  'gallery-cafeteria': 'Cafeteria',
+  'gallery-restaurant': 'Restaurant & Bar',
+  'gallery-screenroom': 'Screening Room',
 };
 
 // Gallery slides that are a real photograph, not a 3D render — the plate under these
@@ -76,22 +91,27 @@ export const GALLERY_STOCK_IDS = new Set([
 // Gallery menu entry. Independent of AMENITY_GALLERY above — editing one must never
 // change the other — so it carries its own full running order, unaffected by whatever
 // the Amenities screen curates.
+// Landscape only — every portrait render was taken out (a portrait frame shown whole
+// leaves most of the screen empty). The gallery-* ids are the client's December 2026
+// delivery (public/assets/NewGalleryimage/, converted by scripts/ingest-gallery.mjs);
+// 5-view-5 and 9-view-9 are the two landscape renders from the earlier set that the new
+// delivery has no replacement for.
 export const GALLERY_RENDERS = [
-    '1-view-1',
-  '2-view-2',
-  '3-view-3',
-  '4-view-4',
-  '5-view-5',
-  '6-view-6',
-  '7-view-7',
-  '8-view-8',
+  'gallery-west-day',
+  'gallery-west-dusk',
+  'gallery-aerial',
+  'gallery-north',
+  'gallery-worms-eye',
+  'gallery-ramp-parking',
+  'gallery-arrival',
   '9-view-9',
-  'restaurant',
-  'screenroom',
-
-  
- 
-
+  'gallery-lobby',
+  'gallery-lobby-2',
+  'gallery-edeck',
+  '5-view-5',
+  'gallery-cafeteria',
+  'gallery-restaurant',
+  'gallery-screenroom',
 ];
 
 // Features. One backdrop per slide, in slide order. Every one is landscape, because a

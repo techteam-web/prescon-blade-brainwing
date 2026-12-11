@@ -322,29 +322,48 @@ export function Gallery() {
             plate are direct children of this flex COLUMN (not nested inside an
             auto-height wrapper) specifically so the frame's max-h percentage below
             still resolves against this container's own definite height, the same way
-            it did before the plate existed. */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[0.9em] max-md:gap-[0.6em]">
+            it did before the plate existed.
+
+            Sized from the height as well as the width. Frame and plate sit centred on the
+            whole screen, so together they must clear the top chrome band (margin +
+            --chrome-top) on BOTH halves; what is left, less ~4em for the plate, caps the
+            frame's height, and its width follows from the aspect ratio. On a desktop the
+            58% / 62% sizing is still the smaller of the two, so nothing moves there — but
+            a landscape phone, where 92% of the width at 4:3 is taller than the screen,
+            used to push the frame over the rail and the plate off the bottom. The
+            percentages inside the calc are of the container's WIDTH (it is a width), the
+            same thing --screen-margin means everywhere else.
+
+            On a landscape phone (short:) a plate under the frame costs height the screen
+            does not have — a caption wrapping to three lines pushed the frame up into
+            the rail. There the plate stands to the RIGHT of the frame instead, and the
+            frame takes the full height from under the section title (1.8em) down to
+            0.6em above the bottom chrome band (so the counter stands clear of the
+            MahaRERA note); the top margin shifts the centred wrapper down by exactly the
+            difference between the two (3vw is the screen margin there; a % would
+            resolve against this auto-width wrapper). */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center [container-type:size]">
           {!fullscreen && (
-            <>
-              <div className="relative aspect-[3/2] w-[58%] max-h-[62%] bg-blade-black max-md:aspect-[4/3] max-md:w-[92%] max-md:max-h-none">
+            <div className="flex w-[min(58%,calc((100cqh_-_2_*_(var(--screen-margin)_+_var(--chrome-top))_-_4em)_*_1.6))] flex-col gap-[0.9em] max-md:w-[min(92%,calc((100cqh_-_2_*_(var(--screen-margin)_+_var(--chrome-top))_-_4em)_*_1.333))] max-md:gap-[0.6em] short:mt-[calc(var(--chrome-top)_+_1.2em_-_var(--chrome-bottom))] short:w-auto short:flex-row short:items-end short:gap-[1.4em]">
+              <div className="relative aspect-[3/2] max-h-[62cqh] w-full bg-blade-black max-md:aspect-[4/3] max-md:max-h-none short:w-[calc((100cqh_-_6vw_-_var(--chrome-top)_-_var(--chrome-bottom)_-_2.4em)_*_1.5)] short:shrink-0 short:aspect-[3/2]">
                 {frameInner}
               </div>
 
-              <div className="flex w-[58%] items-end justify-between gap-[1.5em] max-md:w-[92%]">
+              <div className="flex w-full items-end justify-between gap-[1.5em] short:w-[11rem] short:shrink-0 short:flex-col short:items-start short:justify-end short:gap-[1em]">
                 <div className="flex min-w-0 items-stretch gap-[0.9em]">
                   <span aria-hidden="true" className="w-[3px] shrink-0 bg-blade-copper" />
                   <div className="flex min-w-0 flex-col justify-center gap-[0.2em]">
-                    <span className="truncate text-subhead font-medium uppercase text-blade-cream max-md:text-body">
+                    <span className="text-subhead font-medium uppercase leading-[1.15] text-blade-cream max-md:text-body">
                       {GALLERY_CAPTIONS[active.id] ?? ''}
                     </span>
-                    <span className="truncate text-caption uppercase tracking-[0.3em] text-blade-copper max-md:text-[0.625rem]">
+                    <span className="text-caption uppercase tracking-[0.3em] text-blade-copper max-md:text-[0.625rem]">
                       {GALLERY_STOCK_IDS.has(active.id) ? 'Stock Image' : "Artist's Impression"}
                     </span>
                   </div>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-[1.4em]">
-                  <span className="text-caption tabular-nums tracking-[0.3em] text-blade-cream/75">
+                  <span className="whitespace-nowrap text-caption tabular-nums tracking-[0.3em] text-blade-cream/75">
                     {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
                   </span>
                   <button type="button" onClick={() => move(-1)} aria-label="Previous render" className="group/n text-blade-cream">
@@ -355,7 +374,7 @@ export function Gallery() {
                   </button>
                 </div>
               </div>
-            </>
+            </div>
           )}
         </div>
 

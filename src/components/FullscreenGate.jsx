@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { PresconLogo, Wordmark } from './Wordmark';
+import { slashGrower } from '../gsap/slash';
 import { Control } from './Primitives';
 import { CloseIcon } from './Icons';
 import { GATE } from '../data/content';
@@ -46,6 +47,9 @@ export function FullscreenGate() {
       const wrap = root.current.querySelector('[data-gate-mark]');
       if (!wrap) return;
       const marksNodeList = wrap.querySelectorAll('[data-wordmark-path]');
+      const slash = wrap.querySelector('[data-wordmark-slash]');
+      const growSlash = slashGrower(slash);
+      const slashState = { p: 0 };
       const glow = root.current.querySelector('[data-gate-glow]');
       const line = root.current.querySelector('[data-gate-line]');
       const cta = root.current.querySelector('[data-gate-cta]');
@@ -59,7 +63,7 @@ export function FullscreenGate() {
         (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left,
       );
 
-      gsap.killTweensOf([wrap, marks, glow, line, cta]);
+      gsap.killTweensOf([wrap, marks, glow, line, cta, slashState]);
 
       // A short throw, not a long glide: E.out's long-tail curve (see Gsapconfig.js)
       // resolves ~99% of ANY distance within the first ~10% of its duration, so a
@@ -68,6 +72,7 @@ export function FullscreenGate() {
       // quick, decisive arrival cue ahead of it.
       gsap.set(wrap, { x: -28, autoAlpha: 0 });
       gsap.set(marks, { drawSVG: '0%', fillOpacity: 0, strokeOpacity: 1 });
+      growSlash(0);
       gsap.set(glow, { autoAlpha: 0, scale: 0.85, transformOrigin: 'center center' });
       gsap.set(line, { drawSVG: '0%' });
       gsap.set(cta, { autoAlpha: 0, y: 14 });
@@ -84,6 +89,12 @@ export function FullscreenGate() {
         )
         .to(glow, { autoAlpha: 1, scale: 1.15, duration: 0.9 }, '>-=0.4')
         .to(marks, { fillOpacity: 1, strokeOpacity: 0, duration: 0.7, stagger: 0.015 }, '<')
+        // The letters are written; then the slash cuts through the A, top to bottom.
+        .to(
+          slashState,
+          { p: 1, duration: 0.6, ease: 'power3.inOut', onUpdate: () => growSlash(slashState.p) },
+          '>-=0.35',
+        )
         .to(glow, { autoAlpha: 0, duration: 1.1, ease: E.in }, '>-=0.2')
         .to(line, { drawSVG: '100%', duration: 0.65 }, '<')
         .to(cta, { autoAlpha: 1, y: 0, duration: 0.6 }, '>-=0.25');

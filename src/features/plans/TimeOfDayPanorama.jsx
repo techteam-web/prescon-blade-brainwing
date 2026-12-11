@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import Marzipano from 'marzipano';
+import { loadMarzipano } from '../../lib/marzipano';
 import { useGSAP } from '../../gsap/Gsapconfig';
 import { APP_DATA } from '../../data/data';
 
@@ -29,59 +29,73 @@ export function TimeOfDayPanorama({ scenes, activeIndex, autorotate = false, cla
       const withScene = scenes.filter((s) => s.sceneId);
       if (!el || withScene.length === 0) return undefined;
 
-      const viewer = new Marzipano.Viewer(el, { controls: { mouseViewMode: 'drag' } });
-      const first = APP_DATA.scenes.find((s) => s.id === withScene[0].sceneId);
+      // The library arrives asynchronously (see src/lib/marzipano.js). Everything built
+      // once it does is torn down by `teardown`; if this effect is cleaned up first,
+      // `cancelled` stops the late arrival from building a viewer nobody will destroy.
+      let cancelled = false;
+      let teardown = null;
 
-      // One shared view across every scene: since they're the same physical vantage
-      // point, reusing it is what makes the crossfade hold yaw/pitch/fov steady instead
-      // of snapping to each scene's own defaults.
-      const view = new Marzipano.RectilinearView(
-        { yaw: 0, pitch: 0, fov: first.initialViewParameters.fov },
-        Marzipano.util.compose(
-          Marzipano.RectilinearView.limit.resolution(first.faceSize),
-          Marzipano.RectilinearView.limit.vfov(24 * DEG, 90 * DEG),
-        ),
-      );
+      loadMarzipano().then((Marzipano) => {
+        if (cancelled) return;
+        const viewer = new Marzipano.Viewer(el, { controls: { mouseViewMode: 'drag' } });
+        const first = APP_DATA.scenes.find((s) => s.id === withScene[0].sceneId);
 
-      const map = new Map();
-      for (const { sceneId } of withScene) {
-        const scene = APP_DATA.scenes.find((s) => s.id === sceneId);
-        const source = Marzipano.ImageUrlSource.fromString(
-          `/assets/panoramas/tiles/${sceneId}/{z}/{f}/{y}/{x}.jpg`,
+        // One shared view across every scene: since they're the same physical vantage
+        // point, reusing it is what makes the crossfade hold yaw/pitch/fov steady instead
+        // of snapping to each scene's own defaults.
+        const view = new Marzipano.RectilinearView(
+          { yaw: 0, pitch: 0, fov: first.initialViewParameters.fov },
+          Marzipano.util.compose(
+            Marzipano.RectilinearView.limit.resolution(first.faceSize),
+            Marzipano.RectilinearView.limit.vfov(24 * DEG, 90 * DEG),
+          ),
         );
-        const geometry = new Marzipano.CubeGeometry(scene.levels);
-        map.set(sceneId, viewer.createScene({ source, geometry, view, pinFirstLevel: true }));
-      }
-      scenesBySceneId.current = map;
 
-      const startSceneId = scenes[activeIndex]?.sceneId ?? withScene[0].sceneId;
-      map.get(startSceneId)?.switchTo();
-      setReady(true);
+        const map = new Map();
+        for (const { sceneId } of withScene) {
+          const scene = APP_DATA.scenes.find((s) => s.id === sceneId);
+          const source = Marzipano.ImageUrlSource.fromString(
+            `/assets/panoramas/tiles/${sceneId}/{z}/{f}/{y}/{x}.jpg`,
+          );
+          const geometry = new Marzipano.CubeGeometry(scene.levels);
+          map.set(sceneId, viewer.createScene({ source, geometry, view, pinFirstLevel: true }));
+        }
+        scenesBySceneId.current = map;
 
-      let pendingFrame = null;
-      const reportView = () => {
-        if (pendingFrame != null) return;
-        pendingFrame = requestAnimationFrame(() => {
-          pendingFrame = null;
-          onViewChange?.((view.yaw() * 180) / Math.PI);
-        });
-      };
-      view.addEventListener('change', reportView);
-      reportView();
+        const startSceneId = scenes[activeIndex]?.sceneId ?? withScene[0].sceneId;
+        map.get(startSceneId)?.switchTo();
+        setReady(true);
 
-      if (autorotate) {
-        viewer.setIdleMovement(
-          IDLE_MS,
-          Marzipano.autorotate({ yawSpeed: AUTOROTATE_YAW_SPEED, targetPitch: null }),
-        );
-      }
+        let pendingFrame = null;
+        const reportView = () => {
+          if (pendingFrame != null) return;
+          pendingFrame = requestAnimationFrame(() => {
+            pendingFrame = null;
+            onViewChange?.((view.yaw() * 180) / Math.PI);
+          });
+        };
+        view.addEventListener('change', reportView);
+        reportView();
+
+        if (autorotate) {
+          viewer.setIdleMovement(
+            IDLE_MS,
+            Marzipano.autorotate({ yawSpeed: AUTOROTATE_YAW_SPEED, targetPitch: null }),
+          );
+        }
+
+        teardown = () => {
+          view.removeEventListener('change', reportView);
+          if (pendingFrame != null) cancelAnimationFrame(pendingFrame);
+          scenesBySceneId.current = new Map();
+          setReady(false);
+          viewer.destroy();
+        };
+      });
 
       return () => {
-        view.removeEventListener('change', reportView);
-        if (pendingFrame != null) cancelAnimationFrame(pendingFrame);
-        scenesBySceneId.current = new Map();
-        setReady(false);
-        viewer.destroy();
+        cancelled = true;
+        teardown?.();
       };
       // `scenes` is the fixed PANORAMAS list — built once, not on every index change.
     },

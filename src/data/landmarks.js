@@ -2,7 +2,7 @@
 // BDD Chawls Worli, Mumbai 400013.
 export const PROJECT = {
   id: 'blade',
-  name: 'The Blade by Prescon',
+  name: 'Prescon Chambers',
   lat: 18.99837158252392,
   lng: 72.81920075539162,
 };

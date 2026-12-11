@@ -75,12 +75,14 @@ export function UnitPanoramaViewer({ view, panorama, onClose, onChangeUnit }) {
 
       {/* Own inset overlay rather than folded into the top one below — that one is
           items-start (top content only); this is the one corner that anchors bottom.
-          screen-inset-bare (flat screen-margin on every side), not screen-inset — the
-          latter pads its bottom with an extra --chrome-bottom on top of the margin,
-          same as its extra --chrome-top does for the header row above, which left this
-          corner sitting visibly farther from the bottom edge than TopRail's HOME button
-          sits from the top (TopRail pads flat screen-margin too, no chrome offset). */}
-      <div className="screen-inset-bare pointer-events-none absolute inset-0 flex items-end justify-end">
+          Flat screen-margin on the top and sides, like TopRail, not screen-inset's
+          extra --chrome-top. The bottom does add --chrome-bottom: that band holds the
+          MahaRERA note (src/components/ReraNote.jsx), which sits in exactly this
+          corner, and without it the radar drew straight over the note. */}
+      <div
+        className="pointer-events-none absolute inset-0 flex items-end justify-end"
+        style={{ padding: 'var(--screen-margin)', paddingBottom: 'calc(var(--screen-margin) + var(--chrome-bottom))' }}
+      >
         <PanoramaFloorRadar
           zoneId={view.zoneId}
           unitId={view.unitId}

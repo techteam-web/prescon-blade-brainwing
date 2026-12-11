@@ -17,6 +17,7 @@ import {
   LuZap,
   LuFan,
 } from 'react-icons/lu';
+import { GROUP_IMAGES } from './groupRenders';
 
 export const LANDING = {
 
@@ -24,8 +25,12 @@ export const LANDING = {
   place: 'Worli Naka',
   enter: 'ENTER EXPERIENCE',
   disclaimer:
-    'This presentation is prepared by Prescon Group solely for informational purposes in relation to Codename The Blade by Prescon, a proposed commercial development at Worli, Mumbai. "The Blade" is the project\'s codename and is used for identification purpose only. This document in meant for internal use only, and does not constitue an offer, invitation, solicitation, or committment of any kind, and shall not be construed as a prospectus, advertisement, or public offering under any applicable law.',
+    'This presentation is prepared by Prescon Group solely for informational purposes in relation to Prescon Chambers, a proposed commercial development at Worli, Mumbai. This document in meant for internal use only, and does not constitue an offer, invitation, solicitation, or committment of any kind, and shall not be construed as a prospectus, advertisement, or public offering under any applicable law.',
 };
+
+// MahaRERA registration line, fixed bottom-right on every screen except the preloader
+// gate (see ReraNote.jsx).
+export const RERA = { label: 'MahaRERA Registration No.', number: 'PC1170002602854' };
 
 export const GATE = {
   enter: 'ENTER FULLSCREEN',
@@ -48,11 +53,11 @@ export const CONTENT = {
   profile: {
     headline: ['BUSINESS-LIFE,', 'FINELY COMPOSED.'],
     body:
-      'Most towers stack offices. The Blade by Prescon arranges them with greater ' +
+      'Most towers stack offices. Prescon Chambers arranges them with greater ' +
       'intent. It introduces four distinct lifestyle experiences at different ' +
       'altitudes, each one giving the day a finer rhythm.',
     floors: [
-      { level: '41F', height: '+165m', label: 'The Crown' },
+      { level: '41F', height: '+165m', label: 'The Sky Chambers' },
       { level: '13F', height: '+50m', label: "The Members' Lounge" },
       { level: '12F', height: '+47m', label: 'The Upper Retreat' },
       { level: 'GL', height: '0m', label: 'The Arrival Gallery' },
@@ -71,7 +76,7 @@ export const CONTENT = {
     {
       id: 'arrival',
       index: 'The Arrival Gallery',
-      level: 'Ground Level',
+      level: 'Ground Floor',
       headline: ['FOR BUSINESSES THAT', 'DO NOT MAKE', 'SMALL ENTRANCES'],
       body:
         'An arrival powerful businesses deserve, and then some more. Its Neo Deco ' +
@@ -90,13 +95,7 @@ export const CONTENT = {
         'flooring and lush mature foliage. More than a café floor, it becomes a greener, ' +
         'more leisurely setting for long lunches, deeper conversations, team gatherings and ' +
         'unhurried strolls.',
-      list: [
-        'Indoor Cafeteria',
-        'Curated F&B',
-        'Landscape Terrace',
-        'Social Spaces',
-        'Amphitheatre',
-      ],
+      list: ['The Bistro', 'Restaurant & Bar', 'The Sky Garden'],
     },
     {
       id: 'lounge',
@@ -108,16 +107,11 @@ export const CONTENT = {
         'columns to cognac leather seating, every detail feels exceptional. Whether it’s ' +
         'quarterly reviews, the next big Unicorn idea, client presentations or channel ' +
         'partner meets, this is where business comes together better.',
-      list: [
-        'Boardroom Suites',
-        'Contemporary Workspaces',
-        'Screening Room',
-        'Convertible Library to Private Dining',
-      ],
+      list: ['The Chambers Cafe', 'The Chambers Library', 'Boardroom Suites', 'Screening Room'],
     },
     {
       id: 'crown',
-      index: 'The Crown',
+      index: 'The Sky Chambers',
       level: '41F',
       headline: ['LIFE SHOULD MATCH', 'THE SEAT YOU HAVE EARNED.'],
       body:
@@ -164,13 +158,20 @@ export const CONTENT = {
 
     stats: [
       { id: 'legacy', to: null, suffix: '', label: 'Legacy spanning over four decades' },
-      { id: 'projects', to: 21, suffix: '', label: 'Projects completed' },
-      { id: 'families', to: 3000, suffix: '+', label: 'Trusted by over 3,000 families' },
-      { id: 'area', to: 5.1, decimals: 1, suffix: 'M+', label: 'Sq. Ft. of total saleable area' },
+      { id: 'projects', to: 23, suffix: '', label: 'Projects completed' },
+      { id: 'families', to: 5000, suffix: '+', label: 'Trusted by over 5,000 families' },
+      { id: 'area', to: 5.85, decimals: 2, suffix: 'M+', label: 'Sq. Ft. of total saleable area' },
       { id: 'waterfront', to: null, suffix: '', label: 'Waterfront development — Prescon Midtown Bay, Mahim, Mumbai' },
       { id: 'developments', to: null, suffix: '', label: 'Residential, commercial & township developments' },
       { id: 'township', to: null, suffix: '', label: 'Landmark township development including Prescon Amanha, Goa' },
     ],
+    // Images for the frame on the right of the Prescon Group screen, in order. Each is
+    // { src, alt, caption?, tag? }, src under /public (caption = plate title, tag = the
+    // copper line under it). While this is empty the frame shows
+    // numbered placeholder slides (GROUP_PLACEHOLDER_COUNT in Group.jsx).
+    // The client's Prescon Group photographs, generated by scripts/ingest-group.mjs
+    // (order and crop live in that script's FILES list).
+    images: GROUP_IMAGES,
   },
 };
 

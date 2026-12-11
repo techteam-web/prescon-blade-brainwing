@@ -54,19 +54,16 @@
   --text-eyebrow: clamp(0.625rem, min(0.62vw, 1.102vh), 0.875rem);
 
   /* --------------------------------------------------------- the blade angle */
-  /* MEASURED, not authored. The wordmark's diagonal stroke — the slash that cuts
-     between the L and the A — is a straight sliver in src/assets/brand/wordmark.svg
-     running (449.202, 582.577) → (410.948, 697.023) in user space:
+  /* MEASURED, not authored. The Prescon Chambers mark's diagonal slash — the long
+     stroke that forms the A's left leg — is fitted by scripts/trace-chambers.py from
+     the client's logo artwork (least-squares on both edges, 271 rows where it stands
+     clear of every letter):
 
-         Δx = 38.254   Δy = 114.446   atan(Δx / Δy) = 18.49°
+         dx/dy = 0.44775   atan(0.44775) = 24.12°
 
-     The A's own counter confirms it: its inner triangle rises 35.804 over a 11.973
-     run — 18.49° to three places. The token used to say 12°, which is why every
-     diagonal in the app, and the intro strike in particular, never quite lined up
-     with the mark it was supposed to be quoting.
-
+     The intro strike tilts to this angle and lands on that slash, so the two must agree.
      Every diagonal in this application is this angle. No other angle exists. */
-  --blade-angle: 18.49deg;
+  --blade-angle: 24.12deg;
 
   /* ------------------------------------------------------------- breakpoints */
   --breakpoint-md: 768px;
@@ -161,18 +158,50 @@
     transparent 72%
   );
 
-  /* Standard screen margin. 4.5% at the reference layout, 6% at 4K and above. */
-  --screen-margin: 4.5%;
+  /* Standard screen margin. 4.5% of the width at the reference layout, 6% at 2560px and
+     above — capped by the height (8vh, the same length on a 16:9 screen), so an
+     ultrawide doesn't spend a seventh of its height on top and bottom margin. A length,
+     not a percentage: a percentage meant a share of the width in padding but of the
+     HEIGHT in top/bottom offsets, and at 4K a panel placed with top: var(--screen-margin)
+     sat 76px higher than the rail it was meant to clear. */
+  --screen-margin: min(4.5vw, 8vh);
+  /* Kept for the offsets that were written against it; the same length. */
+  --screen-margin-x: var(--screen-margin);
 
   /* Space the persistent chrome occupies. Screen content is inset by these so nothing
      ever sits under the rail's index/eyebrow, the Prescon lockup, the MENU control or
-     the compliance caption. The lockup is the tallest element in the top band. */
+     the compliance caption. The lockup is the tallest element in the top band.
+
+     The bottom band holds the MahaRERA note (src/components/ReraNote.jsx): two lines,
+     label over number. It sits on the screen margin, so the band must be at least the
+     note's own height or anything a screen puts on its bottom row (slide counters, the
+     last list item) runs underneath it. Each clamp term is that height plus a few px
+     at the same width: 1.25 × (label + number) from ReraNote's own font sizes, with
+     room for the glyph boxes, which stand taller than the line boxes. */
   --chrome-top: clamp(2.6rem, 3.6vw, 4.4rem);
-  --chrome-bottom: clamp(1.7rem, 2.2vw, 2.6rem);
+  --chrome-bottom: clamp(2.1rem, 2.9vw, 3.6rem);
+}
+
+/* Below sm the note drops to its compact size (0.6rem over 0.8rem = 28px), so the band
+   can give some of that back. */
+@media (max-width: 639.98px) {
+  :root {
+    --chrome-bottom: 1.85rem;
+  }
+}
+
+/* Landscape phones. The margin is a share of the WIDTH on every side, so on a screen
+   twice as wide as it is tall, 4.5% top and bottom spends a fifth of the height on
+   empty margin before the chrome bands take theirs. 3% keeps the frame's proportions
+   and hands that height back to the content. */
+@media (max-height: 480px) {
+  :root {
+    --screen-margin: 3vw;
+  }
 }
 
 @media (min-width: 2560px) {
   :root {
-    --screen-margin: 6%;
+    --screen-margin: min(6vw, 10.667vh);
   }
 }

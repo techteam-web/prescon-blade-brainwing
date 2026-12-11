@@ -56,7 +56,7 @@ return (
     style={{ padding: 'var(--screen-margin)' }}
   >
     <div className="flex h-full flex-col justify-between">
-      <div className="flex items-start justify-between gap-[2em]">
+      <div className="flex items-start justify-between gap-[2em] max-[300px]:gap-[0.5em]">
         {/* The two places anyone ever wants to get back to. The section index is
             deliberately NOT here: it belongs to the menu, where it orders the list,
             and repeating it beside the controls made the rail read as a breadcrumb. */}
@@ -66,7 +66,7 @@ return (
             clip-path cut straight through the text ("MEN"/"HON" on a 320px phone). These
             are the working buttons; the logo is decorative and already scales itself via
             clamp() — it's the one that should give first, not this. */}
-        <div className="flex shrink-0 items-start gap-[1.4em] max-sm:gap-[0.9em]">
+        <div className="flex shrink-0 items-start gap-[1.4em] max-sm:gap-[0.9em] max-[300px]:gap-[0.5em]">
           {stage === 'section' ? (
             <NavButton
               label="Menu"

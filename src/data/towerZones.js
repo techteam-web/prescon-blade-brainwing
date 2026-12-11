@@ -69,7 +69,7 @@ const office = (hi, lo = hi) => band(officeTop(hi), (hi - lo + 1) * OFFICE_H);
 export const TOWER_ZONES = [
   {
     id: 'crown',
-    label: 'The Crown',
+    label: 'The Sky Chambers',
     floors: '41F',
     plan: null,
     amenity: 'crown',

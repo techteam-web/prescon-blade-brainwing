@@ -13,6 +13,7 @@
 // the second half in development.
 
 import { gsap, SplitText, D, E, prefersReducedMotion, durationScale } from './Gsapconfig';
+import { slashGrower } from './slash';
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -64,10 +65,10 @@ function splitLines(el, cleanups) {
 // --blade-angle in src/styles/theme.css. Read live so a future change to the token moves
 // the CSS diagonals and the JS-driven ones together.
 function bladeAngle() {
-  if (typeof window === 'undefined') return 18.49;
+  if (typeof window === 'undefined') return 24.12;
   const raw = getComputedStyle(document.documentElement).getPropertyValue('--blade-angle');
   const deg = parseFloat(raw);
-  return Number.isFinite(deg) && deg > 0 ? deg : 18.49;
+  return Number.isFinite(deg) && deg > 0 ? deg : 24.12;
 }
 
 /* ------------------------------------------------------------------ the cut */
@@ -390,6 +391,9 @@ export function introSequence({ inEl, chrome, tl, cleanups }) {
   // out to centre screen and animated back, while the real hero mark just sat
   // there untouched.
   const marks = q(inEl, '[data-wordmark-path]').filter((p) => !p.closest('[data-corner-mark]'));
+  const slash =
+    q(inEl, '[data-wordmark-slash]').find((p) => !p.closest('[data-corner-mark]')) ?? null;
+  const growSlash = slashGrower(slash);
   const eyebrow = inEl?.querySelector('[data-landing-eyebrow]') ?? null;
   const byline = inEl?.querySelector('[data-landing-byline]') ?? null;
   const hero = inEl?.querySelector('[data-hero]') ?? null;
@@ -410,15 +414,49 @@ export function introSequence({ inEl, chrome, tl, cleanups }) {
   // rest position is wherever the layout puts it, so the offset is measured rather than
   // authored — and measured after fonts are ready, which the gate guarantees.
   const travel = { x: 0, y: 0, scale: 1 };
+  // Where the strike lands: exactly on the mark's own slash through the A, as that
+  // slash will sit while the mark is held at centre stage. A skewX'd bar with flat ends
+  // IS the slash's shape (a parallelogram with horizontal cuts), so matching its centre,
+  // height and horizontal thickness makes the strike lie on it precisely.
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  const landAt = { left: cx, top: cy, height: window.innerHeight * 0.34, width: 1 };
   if (lockup) {
     const r = lockup.getBoundingClientRect();
-    travel.x = window.innerWidth / 2 - (r.left + r.width / 2);
-    travel.y = window.innerHeight / 2 - (r.top + r.height / 2);
+    travel.x = cx - (r.left + r.width / 2);
+    travel.y = cy - (r.top + r.height / 2);
     travel.scale = Math.min(1.45, (window.innerWidth * 0.34) / Math.max(r.width, 1));
+
+    const svg = slash?.ownerSVGElement;
+    if (slash && svg) {
+      growSlash(1); // measure the whole slash, whatever state an earlier run left it in
+      const sr = slash.getBoundingClientRect();
+      const [topL, topR] = slash.dataset.full.trim().split(/\s+/).map((p) => p.split(',').map(Number));
+      const unit = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      // Centre-stage = rest position scaled about the lockup's centre, then moved to
+      // the viewport centre (gsap's default transform-origin is the element centre).
+      landAt.left = cx + (sr.left + sr.width / 2 - (r.left + r.width / 2)) * travel.scale;
+      landAt.top = cy + (sr.top + sr.height / 2 - (r.top + r.height / 2)) * travel.scale;
+      landAt.height = sr.height * travel.scale;
+      landAt.width = Math.max(1, (topR[0] - topL[0]) * unit * travel.scale);
+    }
   }
+  growSlash(0); // hidden until the strike lands on it
+  const slashState = { p: 0 };
 
   tl.set(inEl, { autoAlpha: 1, zIndex: 2 })
-    .set(strike, { autoAlpha: 1, scaleY: 0, skewX: 0, transformOrigin: 'center center' })
+    .set(strike, {
+      autoAlpha: 1,
+      scaleY: 0,
+      skewX: 0,
+      transformOrigin: 'center center',
+      left: landAt.left,
+      top: landAt.top,
+      height: landAt.height,
+      width: landAt.width,
+      marginTop: -landAt.height / 2,
+      marginLeft: -landAt.width / 2,
+    })
     .set(lockup, { autoAlpha: 1, x: travel.x, y: travel.y, scale: travel.scale })
     .set(has(marks) ? marks : {}, { fillOpacity: 0, strokeOpacity: 1 })
     .set(some(eyebrow, byline, enter, disclaimer), { autoAlpha: 0 })
@@ -429,11 +467,12 @@ export function introSequence({ inEl, chrome, tl, cleanups }) {
     .set(some(enterRule), { scaleX: 0, transformOrigin: 'left center' });
 
   tl.to(strike, { scaleY: 1, duration: 0.9 }, 0.2)
-    // The line becomes the blade — at the mark's own angle, measured off the wordmark's
-    // diagonal stroke rather than eyeballed. See --blade-angle in theme.css.
+    // The line tilts onto the blade — the mark's own slash angle (see --blade-angle in
+    // theme.css), and it is already standing where that slash is, so it lands on the A.
     .to(strike, { skewX: -bladeAngle(), duration: 0.5 }, 0.75)
-    // The strike, and in its wake the mark draws itself.
-    .to(strike, { scaleY: 1.6, autoAlpha: 0, duration: 0.55, ease: E.in }, 1.05)
+    // The strike becomes the mark's slash, and in its wake the letters write themselves.
+    .to(slashState, { p: 1, duration: 0.01, onUpdate: () => growSlash(slashState.p) }, 1.25)
+    .to(strike, { autoAlpha: 0, duration: 0.35, ease: E.in }, 1.25)
     .to(has(marks) ? marks : {}, { strokeDashoffset: 0, duration: 1.1 }, 1.05)
     .to(has(marks) ? marks : {}, { fillOpacity: 1, strokeOpacity: 0, duration: 0.5 }, 1.85)
     .to(some(eyebrow), { autoAlpha: 1, letterSpacing: '0.5em', duration: 0.9 }, 1.3)

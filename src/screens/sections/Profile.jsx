@@ -3,6 +3,7 @@ import { Screen } from '../../layout/Screen';
 import { SectionTitle } from './SectionShell';
 import { CONTENT } from '../../data/content';
 import { gsap, useGSAP } from '../../gsap/Gsapconfig';
+import { useMediaListener } from '../../hooks/useEventListener';
 
 // public/assets/tower/tower-elevation.png — a bare massing elevation, no callouts baked
 // in. Its native box is 920×3840; the aspect ratio below keeps the overlay's percentage
@@ -41,6 +42,17 @@ export function Profile() {
   // not a guess of it.
   const [leaderHeight, setLeaderHeight] = useState(null);
 
+  // Landscape phones (the same max-height: 480px band as the `short:` variant) have
+  // well under 300px for the whole tower. Seven marks cannot stand a circle's height
+  // apart in the bottom third of that, so there the leader carries the four named
+  // floors only — the plain floor ranges are what the list opposite doesn't need.
+  // Tablets and desktops (md, not short) draw the larger 2.1em circles, which need
+  // a wider minimum gap than a phone's 1.5em ones.
+  const [short, setShort] = useState(false);
+  const [wide, setWide] = useState(false);
+  useMediaListener('(max-height: 480px)', (m) => setShort(m));
+  useMediaListener('(min-width: 768px)', (m) => setWide(m));
+
   useLayoutEffect(() => {
     const el = imgWrapRef.current;
     if (!el) return;
@@ -58,7 +70,7 @@ export function Profile() {
 
   const marks = [
     ...c.floors.map((f) => ({ ...f, y: FLOOR_Y[f.level], kind: 'floor' })),
-    ...c.ranges.map((r) => ({ ...r, y: RANGE_Y[r.code], kind: 'range' })),
+    ...(short ? [] : c.ranges.map((r) => ({ ...r, y: RANGE_Y[r.code], kind: 'range' }))),
   ].sort((a, b) => a.y - b.y);
 
   // 12F and 13F share one narrow copper band on the real elevation (see the FLOOR_Y
@@ -67,7 +79,7 @@ export function Profile() {
   // known, nudge marks down just enough to clear the one before them; the spine
   // below then spans between the first and last nudged position instead of the
   // untouched 41F/GL percentages, so it still reaches every circle.
-  const MIN_MARK_GAP = 26;
+  const MIN_MARK_GAP = wide && !short ? 36 : 26;
   const markPositions = leaderHeight
     ? marks.reduce((acc, m) => {
         const raw = (m.y / 100) * leaderHeight;
@@ -142,7 +154,7 @@ export function Profile() {
         className="grid h-full min-h-0 w-full grid-cols-[48fr_52fr] gap-[3%] md:grid-cols-[52fr_48fr] md:gap-[4%]"
       >
         <div data-rise className="relative min-h-0 min-w-0 overflow-hidden">
-          <div className="flex h-full items-center justify-start gap-[0.7em] pl-[clamp(0.3rem,2vw,4.5rem)] lg:gap-[1.1em] lg:pl-[clamp(1rem,4vw,4.5rem)]">
+          <div className="flex h-full items-center justify-start gap-[0.7em] pl-[clamp(0.3rem,min(2vw,3.556vh),4.5rem)] lg:gap-[1.1em] lg:pl-[clamp(1rem,min(4vw,7.111vh),4.5rem)]">
             {/* h-full w-full plus object-contain on the <img>, not a hand-tuned
                 aspect-ratio box — the browser fits both the column's width and the
                 row's height at once, so no breakpoint (this now includes mobile) needs
@@ -150,7 +162,7 @@ export function Profile() {
             <div ref={imgWrapRef} className="relative h-full w-full">
               <img
                 src={TOWER_SRC}
-                alt="The Blade — massing elevation, floor zones marked"
+                alt="Prescon Chambers — massing elevation, floor zones marked"
                 decoding="async"
                 className="h-full w-full object-contain"
               />
@@ -162,10 +174,12 @@ export function Profile() {
                 tracing the building's own uneven isometric edge for every connector.
                 Same composition at every width now, just narrower on a phone — the
                 node circles and labels shrink further there (max-md below) and the
-                labels lean on `truncate` the same way the floor list opposite already
-                does, rather than disappearing outright. */}
+                labels wrap onto a second line rather than disappearing outright. From
+                md up they sit on one line, in a column wide enough for the longest
+                ("-1F/-3F Services & Parking") — an ellipsis there hid the very names
+                this column exists to show. */}
             <div
-              className="relative w-[6em] shrink-0 md:w-[9em] lg:w-[13em]"
+              className="relative w-[6em] shrink-0 md:w-[12em] lg:w-[13em] short:w-[9.5em]"
               style={{ height: leaderHeight ? `${leaderHeight}px` : '92%' }}
             >
               {/* Centred under the node column below, so the line runs through every
@@ -173,7 +187,7 @@ export function Profile() {
               <span
                 data-spine
                 aria-hidden="true"
-                className="absolute left-[0.75em] w-px bg-blade-cream/25 md:left-[1.2em]"
+                className="absolute left-[0.75em] w-px bg-blade-cream/25 md:left-[1.2em] short:left-[0.75em]"
                 style={
                   leaderHeight
                     ? {
@@ -190,17 +204,17 @@ export function Profile() {
                   <div
                     key={isFloor ? m.level : m.code}
                     data-mark
-                    className="absolute left-0 flex items-center gap-[0.4em] md:gap-[0.7em]"
+                    className="absolute left-0 flex items-center gap-[0.4em] md:gap-[0.7em] short:gap-[0.4em]"
                     style={{ top: leaderHeight ? `${m.py}px` : `${m.y}%`, transform: 'translateY(-50%)' }}
                   >
                     {/* A fixed-width slot, floor or range mark alike, so both share the
                         same centre line as the spine above instead of each drifting to
                         its own natural flex width. */}
-                    <span className="flex h-[1.5em] w-[1.5em] shrink-0 items-center justify-center md:h-[2.1em] md:w-[2.1em]">
+                    <span className="flex h-[1.5em] w-[1.5em] shrink-0 items-center justify-center md:h-[2.1em] md:w-[2.1em] short:h-[1.5em] short:w-[1.5em]">
                       {isFloor ? (
                         <span
                           data-mark-node
-                          className={`relative z-10 flex h-full w-full items-center justify-center rounded-full border bg-blade-black text-[0.5rem] font-bold tabular-nums md:text-[0.6rem] ${
+                          className={`relative z-10 flex h-full w-full items-center justify-center rounded-full border bg-blade-black text-[0.5rem] font-bold tabular-nums md:text-[0.6rem] short:text-[0.5rem] ${
                             m.level === '41F'
                               ? 'border-blade-cream text-blade-cream'
                               : 'border-blade-copper text-blade-copper'
@@ -213,7 +227,7 @@ export function Profile() {
                       )}
                     </span>
                     {isFloor ? (
-                      <span className="line-clamp-2 min-w-0 text-[0.56rem] leading-[1.15] text-blade-cream/85 md:text-[0.625rem] md:line-clamp-1 md:text-caption">
+                      <span className="min-w-0 text-[0.56rem] leading-[1.15] text-blade-cream/85 md:whitespace-nowrap md:text-caption">
                         {m.label}
                       </span>
                     ) : (
@@ -221,7 +235,7 @@ export function Profile() {
                         <span className="shrink-0 whitespace-nowrap text-[0.55rem] tabular-nums text-blade-cream/45 md:text-[0.625rem]">
                           {m.code}
                         </span>
-                        <span className="line-clamp-2 min-w-0 text-[0.55rem] leading-[1.15] text-blade-cream/45 md:line-clamp-1 md:text-[0.625rem]">
+                        <span className="min-w-0 text-[0.55rem] leading-[1.15] text-blade-cream/45 md:whitespace-nowrap md:text-[0.625rem]">
                           {m.label}
                         </span>
                       </span>
@@ -237,31 +251,36 @@ export function Profile() {
           <div className="flex min-h-0 flex-col justify-center gap-[min(2.2em,2.6vh)]">
             <SectionTitle id="profile" />
 
-            <div className="flex flex-col gap-[0.6em]">
-              {c.headline.map((l) => (
-                <span key={l} data-line className="block">
-                  <span className="block text-headline uppercase text-blade-cream max-md:text-subhead">
+            {/* On a landscape phone the two headline lines run on as one (inline-block,
+                so the rise animation's transform still applies), at the phone size. */}
+            <div className="flex flex-col gap-[0.6em] short:block">
+              {c.headline.map((l, i) => (
+                <span key={l} data-line className="block short:inline-block">
+                  <span className="block text-headline uppercase text-blade-cream max-md:text-subhead short:text-subhead">
                     {l}
+                    {i < c.headline.length - 1 ? <span className="hidden short:inline">&nbsp;</span> : null}
                   </span>
                 </span>
               ))}
-              <span data-profile-rule aria-hidden="true" className="mt-[0.3em] block h-px w-[32%] bg-blade-copper" />
+              <span data-profile-rule aria-hidden="true" className="mt-[0.3em] block h-px w-[32%] bg-blade-copper short:mt-[0.5em]" />
             </div>
 
-            <p data-rise className="max-w-[54ch] text-body text-blade-cream/80 max-md:text-caption">
+            <p data-rise className="max-w-[54ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption">
               {c.body}
             </p>
 
-            <ul data-rise className="flex flex-col pt-[min(0.6em,1vh)]">
+            {/* Two by two on a landscape phone: four stacked rows were the one thing that
+                pushed this column past the screen's height there. */}
+            <ul data-rise className="flex flex-col pt-[min(0.6em,1vh)] short:grid short:grid-cols-2 short:gap-x-[1.2em]">
               {c.floors.map((f) => (
                 <li
                   key={f.level}
-                  className="flex min-w-0 items-baseline gap-[0.9em] border-t border-blade-ink py-[min(1.1em,1.7vh)] first:border-t-0 max-md:gap-[0.5em]"
+                  className="flex min-w-0 items-baseline gap-[0.9em] border-t border-blade-ink py-[min(1.1em,1.7vh)] first:border-t-0 max-md:gap-[0.5em] short:gap-[0.5em] short:py-[0.4em] short:[&:nth-child(2)]:border-t-0"
                 >
                   <span className="flex shrink-0 items-baseline">
                     <span aria-hidden="true" className="skew-blade mr-[0.35em] inline-block h-[0.85em] w-px bg-blade-copper/50" />
                     <span
-                      className={`text-stat font-bold tabular-nums ${
+                      className={`text-stat font-bold tabular-nums short:text-[1.15rem] ${
                         f.level === '41F' ? 'text-blade-cream' : 'text-blade-copper'
                       }`}
                     >
@@ -269,11 +288,11 @@ export function Profile() {
                     </span>
                     <span aria-hidden="true" className="skew-blade ml-[0.35em] inline-block h-[0.85em] w-px bg-blade-copper/50" />
                   </span>
-                  <span className="shrink-0 text-caption tabular-nums text-blade-cream/55 max-md:hidden">{f.height}</span>
-                  <span aria-hidden="true" className="shrink-0 text-blade-cream/35 max-md:hidden">
+                  <span className="shrink-0 text-caption tabular-nums text-blade-cream/55 max-md:hidden short:hidden">{f.height}</span>
+                  <span aria-hidden="true" className="shrink-0 text-blade-cream/35 max-md:hidden short:hidden">
                     –
                   </span>
-                  <span className="min-w-0 truncate text-body font-medium text-blade-cream max-md:text-caption">
+                  <span className="min-w-0 text-body font-medium leading-[1.2] text-blade-cream max-md:text-caption short:text-caption">
                     {f.label}
                   </span>
                 </li>

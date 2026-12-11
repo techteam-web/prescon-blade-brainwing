@@ -111,15 +111,6 @@ export function Views() {
           )}
         </div>
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10"
-          style={{
-            background:
-              'linear-gradient(180deg, rgb(var(--scrim-rgb) / 0.72) 0%, transparent 24%, transparent 62%, rgb(var(--scrim-rgb) / 0.8) 100%)',
-          }}
-        />
-
         <div className="screen-inset pointer-events-none absolute inset-0 z-20 grid grid-cols-[1fr_auto] grid-rows-[auto_1fr_auto] gap-[1.4em] max-md:grid-cols-1 max-md:grid-rows-[auto_auto_1fr_auto]">
           <SectionTitle id="views" />
           <span className="max-md:hidden" />
@@ -141,7 +132,7 @@ export function Views() {
                   >
                     <span
                       className={`text-subhead font-medium uppercase transition-colors duration-300 ease-out max-md:text-caption [text-shadow:0_1px_3px_rgb(5_4_3_/_0.9),0_0_8px_rgb(5_4_3_/_0.6)] ${
-                        on ? 'text-blade-copper' : 'text-blade-cream/45 group-hover/f:text-blade-cream'
+                        on ? 'text-blade-copper' : 'text-blade-cream/80 group-hover/f:text-blade-cream'
                       }`}
                     >
                       {p.label}
@@ -160,14 +151,16 @@ export function Views() {
             })}
           </ol>
 
-          <div className="col-start-1 row-start-3 flex items-end justify-between gap-[2em] max-md:row-start-4">
+          {/* No scrim behind this row any more (asked to keep the 360 free of any gradient), so
+              each line carries its own shadow to stay legible over bright sky. */}
+          <div className={`col-start-1 row-start-3 flex items-end justify-between gap-[2em] max-md:row-start-4 [text-shadow:0_1px_3px_rgb(5_4_3_/_0.9),0_0_8px_rgb(5_4_3_/_0.6)]`}>
             <div className="flex flex-col gap-[0.4em]">
               <span className="text-subhead font-medium uppercase text-blade-cream">
                 {active.label}
               </span>
-              <span className="text-caption text-blade-cream/60">360° panorama</span>
+              <span className="text-caption text-blade-cream/85">360° panorama</span>
             </div>
-            <span className="shrink-0 text-caption tracking-[0.24em] text-blade-cream/45 max-md:hidden">
+            <span className="shrink-0 text-caption tracking-[0.24em] text-blade-cream/80 max-md:hidden">
               {c.hint}
             </span>
           </div>

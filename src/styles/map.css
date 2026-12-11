@@ -49,6 +49,20 @@
   display: none;
 }
 
+/* The zoom/compass group and the attribution share the bottom-right corner, which is
+   also where the MahaRERA note sits (src/components/ReraNote.jsx). Lift the whole
+   corner out of the bottom chrome band and in to the screen margin. Padding rather
+   than bottom/right: padding percentages resolve against the WIDTH, the same as
+   --screen-margin everywhere else, and the map host is full-bleed, so this lines the
+   controls up with the rest of the screen. Each control carries MapLibre's own 10px
+   margin on top. Not on a portrait phone: there the map owns just the top half of
+   the screen (Location.jsx), so its corner is nowhere near the note. */
+@media (min-width: 768px), (max-height: 480px) {
+  .blade-map .maplibregl-ctrl-bottom-right {
+    padding: 0 calc(var(--screen-margin) - 10px) calc(var(--screen-margin) + var(--chrome-bottom)) 0;
+  }
+}
+
 /* ------------------------------------------------------------------ markers */
 
 .blade-marker,
@@ -151,12 +165,12 @@
     var(--tower-base-bottom, 0px) - var(--tower-apron, 0px) * var(--tower-scale, 1) + 150px *
       var(--tower-scale, 1) + 8px
   );
-  width: 145px;
+  width: 100px;
   /* The marker box (.blade-project) is only 56px wide, and the global `img { max-width:
      100% }` reset resolves against that containing block — without this override the
      label was silently clamped to 56px no matter what width was set here. */
   max-width: none;
-  aspect-ratio: 798 / 257;
+  aspect-ratio: 1400 / 429;
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 8px rgb(5 4 3 / 0.95));
@@ -347,7 +361,7 @@
   left: calc(13px + var(--label-dx, 0px));
   top: calc(-2px + var(--label-dy, 0px));
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 0.6875rem; /* 11px at the reference size; follows the root up on big screens */
   letter-spacing: 0.06em;
   color: var(--color-blade-cream);
   opacity: 0;
@@ -380,17 +394,26 @@
 .blade-landmark--emphasis .blade-landmark__label {
   opacity: 1;
   font-weight: 400;
-  font-size: 10px;
+  font-size: 0.625rem;
   letter-spacing: 0.08em;
   text-shadow: 0 1px 3px rgb(5 4 3 / 0.9), 0 0 8px rgb(5 4 3 / 0.6);
 }
 
 /* labelSide: 'left' in src/data/landmarks.js — the label reads to the left of the dot
    instead of the default right, mirroring position and alignment. */
-.blade-landmark--label-left .blade-landmark__label {
+.blade-landmark--label-left .blade-landmark__label,
+.blade-landmark--flip-left .blade-landmark__label {
   left: auto;
   right: calc(13px + var(--label-dx, 0px));
   text-align: right;
+}
+
+/* fitLabels() in BladeMap.jsx: a label that would run off the map's edge on its usual
+   side is moved to the other side of its dot. */
+.blade-landmark--label-left.blade-landmark--flip-right .blade-landmark__label {
+  left: calc(13px + var(--label-dx, 0px));
+  right: auto;
+  text-align: left;
 }
 
 /* The distance chips from page 6: a copper hairline ring on the dark ground, the number

@@ -7,6 +7,7 @@ import { FEATURE_SLIDES } from '../../data/content';
 import { gsap, useGSAP, E } from '../../gsap/Gsapconfig';
 import { getRender } from '../../data/renders';
 import { FEATURE_BACKDROPS } from '../../data/gallery';
+import { useMediaListener } from '../../hooks/useEventListener';
 
 // A deck. One idea per slide, advanced by click, arrow keys or the rail.
 //
@@ -41,7 +42,7 @@ function SlideBody({ slide }) {
               stayed that size on phone; dropping to text-caption's 11px floor below the
               md breakpoint (768px) is the "smaller on phone" change, applied the same
               way everywhere text-body appears in this file. */}
-          <p data-rise className="max-w-[58ch] text-body text-blade-cream/80 max-md:text-caption">{slide.body}</p>
+          <p data-rise className="max-w-[58ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption">{slide.body}</p>
           <div data-rise className="flex flex-col gap-[0.8em] pt-[1em]">
             <Eyebrow>{slide.footnote}</Eyebrow>
             <ul className="grid grid-cols-3 gap-[1.2em] max-md:grid-cols-1">
@@ -64,16 +65,16 @@ function SlideBody({ slide }) {
         <>
           {/* PHONE TEXT FIX: max-md:text-caption on the intro paragraph and the column
               subtitle, same reasoning as the 'statement' case above. */}
-          <p data-rise className="max-w-[54ch] text-body text-blade-cream/80 max-md:text-caption">{slide.body}</p>
-          <div data-rise className="grid grid-cols-4 gap-[2em] pt-[0.6em] max-lg:grid-cols-2">
+          <p data-rise className="max-w-[54ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption">{slide.body}</p>
+          <div data-rise className="grid grid-cols-4 gap-[2em] pt-[0.6em] max-lg:grid-cols-2 short:grid-cols-4 short:gap-[1em] short:pt-0">
             {slide.columns.map((col, i) => (
-              <div key={col.eyebrow} className="relative flex min-w-0 flex-col gap-[0.6em]">
+              <div key={col.eyebrow} className="relative flex min-w-0 flex-col gap-[0.6em] short:gap-[0.3em]">
                 {i > 0 && (
                   <span aria-hidden="true" className="absolute -left-[1em] top-0 h-full w-px bg-blade-ink max-lg:hidden" />
                 )}
                 <Eyebrow>{col.eyebrow}</Eyebrow>
                 <span className="text-body font-medium text-blade-cream max-md:text-caption">{col.subtitle}</span>
-                <p className="text-[calc(var(--text-caption)*1.03)] text-blade-cream/70 3xl:text-[calc(var(--text-caption)*1.05)] 6xl:text-[calc(var(--text-caption)*1.07)] max-md:text-[0.625rem]">{col.body}</p>
+                <p className="text-[calc(var(--text-caption)*1.03)] text-blade-cream/70 3xl:text-[calc(var(--text-caption)*1.05)] max-md:text-[0.625rem]">{col.body}</p>
               </div>
             ))}
           </div>
@@ -87,7 +88,7 @@ function SlideBody({ slide }) {
               height and floor name shrink a step on phone (text-body->text-caption,
               text-subhead->text-body) so a full floor list is legible without feeling
               oversized next to the copper stack. */}
-          <p data-rise className="max-w-[54ch] text-body text-blade-cream/80 max-md:text-caption">{slide.body}</p>
+          <p data-rise className="max-w-[54ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption">{slide.body}</p>
           <div data-rise className="flex flex-col pt-[0.4em]">
             {slide.floors.map((f) => (
               <div key={f.id} className="group/s grid grid-cols-[auto_auto_auto_1fr] items-center gap-[0.9em] py-[0.5em]">
@@ -118,10 +119,10 @@ function SlideBody({ slide }) {
                   list items — this slide packs 4 columns of copy, and on phone it
                   collapses to a single column (max-lg:grid-cols-2 further up doesn't
                   reach 1 column, so this is carrying more rows per screen than desktop). */}
-              <h2 className="text-[calc(var(--text-caption)*1.02)] font-bold uppercase tracking-[0.24em] text-blade-copper 4xl:text-[1.275rem] 6xl:text-[1.35rem] max-md:text-[0.625rem]">{col.heading}</h2>
+              <h2 className="text-[calc(var(--text-caption)*1.02)] font-bold uppercase tracking-[0.24em] text-blade-copper max-md:text-[0.625rem]">{col.heading}</h2>
               <ul className="flex flex-col">
                 {col.items.map((item) => (
-                  <li key={item} className="border-t border-blade-ink py-[0.45em] text-[calc(var(--text-caption)*1.051)] text-blade-cream/85 3xl:text-[calc(var(--text-caption)*1.091)] 4xl:text-[1.275rem] 6xl:text-[1.35rem] max-md:text-[0.625rem]">
+                  <li key={item} className="border-t border-blade-ink py-[0.45em] text-[calc(var(--text-caption)*1.051)] text-blade-cream/85 3xl:text-[calc(var(--text-caption)*1.091)] max-md:text-[0.625rem]">
                     {item}
                   </li>
                 ))}
@@ -137,13 +138,13 @@ function SlideBody({ slide }) {
         // densest slide kind (6 label/value rows, values often wrapping to 2 lines) —
         // it was the one that read as cramped on a phone screenshot, so it gets the
         // smallest step down of any text in this file.
-        <dl data-rise className="grid grid-cols-[minmax(0,15em)_1fr] content-start gap-x-[2.4em] max-md:grid-cols-1">
+        <dl data-rise className="grid grid-cols-[minmax(0,15em)_1fr] content-start gap-x-[2.4em] max-md:grid-cols-1 short:grid-cols-[minmax(0,8em)_1fr] short:gap-x-[1.2em]">
           {slide.rows.map((row) => (
             <div key={row.label} className="contents">
-              <dt className="border-t border-blade-ink py-[0.5em] text-caption uppercase tracking-[0.16em] text-blade-rose 4xl:text-xl 6xl:text-2xl max-md:text-[0.625rem]">
+              <dt className="border-t border-blade-ink py-[0.5em] text-caption uppercase tracking-[0.16em] text-blade-rose max-md:text-[0.625rem] short:py-[0.3em] short:text-[0.625rem]">
                 {row.label}
               </dt>
-              <dd className="border-t border-blade-ink py-[0.5em] text-[calc(var(--text-caption)*1.01)] text-blade-cream max-md:border-t-0 max-md:pt-0 4xl:text-xl 6xl:text-2xl max-md:text-[0.625rem]">
+              <dd className="border-t border-blade-ink py-[0.5em] text-[calc(var(--text-caption)*1.01)] text-blade-cream max-md:border-t-0 max-md:pt-0 max-md:text-[0.625rem] short:border-t short:py-[0.3em] short:text-[0.625rem]">
                 {row.value}
               </dd>
             </div>
@@ -170,7 +171,7 @@ function SlideBody({ slide }) {
               <ul key={ci} className="flex min-w-0 flex-col">
                 {col.map((m) => (
     // font size for features sustainability — PHONE TEXT FIX: max-md:text-[0.625rem] added
-                  <li key={m.text} className="flex items-baseline gap-[0.7em] border-t border-blade-ink py-[0.5em] text-[calc(var(--text-caption)*1.03)] text-blade-cream/80 3xl:text-[calc(var(--text-caption)*1.04)] 4xl:text-[1.475rem] 6xl:text-[1.55rem] max-md:text-[0.625rem]">
+                  <li key={m.text} className="flex items-baseline gap-[0.7em] border-t border-blade-ink py-[0.5em] short:py-[0.3em] text-[calc(var(--text-caption)*1.03)] text-blade-cream/80 3xl:text-[calc(var(--text-caption)*1.04)] max-md:text-[0.625rem]">
                     <m.icon aria-hidden="true" className="shrink-0 translate-y-[0.15em] text-blade-copper" size="1.1em" />
                     <span>{m.text}</span>
                   </li>
@@ -186,14 +187,14 @@ function SlideBody({ slide }) {
       return (
         <>
           {/* PHONE TEXT FIX: max-md:text-caption added */}
-          <p data-rise className="max-w-[58ch] text-body text-blade-cream/80 max-md:text-caption">{slide.body}</p>
+          <p data-rise className="max-w-[58ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption">{slide.body}</p>
           <ul
             data-rise
-            className="grid grid-cols-[auto_auto] items-baseline gap-x-[20em] self-start max-lg:grid-cols-1 max-lg:gap-y-[0.15em] max-lg:self-auto"
+            className="grid grid-cols-[auto_auto] items-baseline gap-x-[20em] self-start max-lg:grid-cols-1 max-lg:gap-y-[0.15em] max-lg:self-auto short:grid-cols-2 short:gap-x-[1.6em]"
           >
             {/* make to left or right the text */}
             {slide.rows.map((p) => (
-              <li key={p.name} className="group/p relative col-span-full grid grid-cols-subgrid items-baseline border-t border-blade-cream/20 py-[0.5em] last:border-b max-lg:col-span-1 max-lg:grid-cols-1">
+              <li key={p.name} className="group/p relative col-span-full grid grid-cols-subgrid items-baseline border-t border-blade-cream/20 py-[0.5em] last:border-b max-lg:col-span-1 max-lg:grid-cols-1 short:col-span-1 short:grid-cols-1 short:py-[0.3em]">
                 <span
                   aria-hidden="true"
                   className="col-start-1 row-start-1 -mt-[0.5em] h-px w-full origin-left scale-x-0 self-start bg-blade-copper transition-transform duration-500 ease-out group-hover/p:scale-x-366 max-lg:hidden"
@@ -214,7 +215,7 @@ function SlideBody({ slide }) {
       return (
         <>
           {/* PHONE TEXT FIX: max-md:text-caption added */}
-          <p data-rise className="max-w-[58ch] text-body text-blade-cream/80 max-md:text-caption">{slide.body}</p>
+          <p data-rise className="max-w-[58ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption">{slide.body}</p>
           <ul data-rise className="grid grid-cols-4 gap-[1.6em] max-lg:grid-cols-2">
             {slide.stats.map((s, i) => (
               <li key={s.id} className="flex min-w-0 flex-col gap-[0.4em] border-t border-blade-ink pt-[0.8em]">
@@ -247,6 +248,13 @@ function SlideBody({ slide }) {
 export function Features() {
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState(1);
+  // Landscape phones and small portrait phones (the `short:` and `phone-sm:` variants):
+  // see the slide-body note in the render below.
+  const [cramped, setCramped] = useState(false);
+  useMediaListener(
+    '(max-height: 480px), (max-width: 767.98px) and (max-height: 700px), (min-width: 768px) and (max-height: 640px)',
+    (m) => setCramped(m),
+  );
   const root = useRef(null);
   const busy = useRef(false);
   const slide = FEATURE_SLIDES[index];
@@ -354,7 +362,7 @@ export function Features() {
     <Screen id="features" padded={false}>
       <div
         ref={focusRoot}
-        className="screen-inset relative grid h-full min-h-0 grid-rows-[auto_1fr_auto] gap-[1.6em]"
+        className="screen-inset relative grid h-full min-h-0 grid-rows-[auto_1fr_auto] gap-[1.6em] short:gap-[0.7em]"
         tabIndex={0}
         role="group"
         aria-label="Project features"
@@ -430,8 +438,18 @@ export function Features() {
 
         <SectionTitle id="features" />
 
-        <div className="flex min-h-0 flex-col justify-center gap-[1.1em] overflow-hidden">
-          <div className="flex max-w-[74%] flex-col gap-[0.5em] max-lg:max-w-none">
+        {/* A landscape phone (short:) has well under 200px between the title and the
+            counter. There the headline sits BESIDE the body rather than above it, and
+            the body's lists go multi-column, which fits most slides whole. The densest
+            (Tech Specs, Green, Partners) still run longer than that on the smallest
+            landscape phones, and on a small portrait phone (phone-sm:, iPhone SE class).
+            On those screens only, the body becomes its own quiet scroll area — the one
+            exception LAW 1 already makes for a control surface (Location's list), and
+            far better than shrinking a spec sheet to unreadable type. */}
+        {/* A short laptop (low:, 1024×576 class) gets the same side-by-side
+            arrangement: stacked, the headline left the densest slides ~50px short. */}
+        <div className="flex min-h-0 flex-col justify-center gap-[1.1em] overflow-hidden short:flex-row short:items-stretch short:justify-start short:gap-[1.6em] low:flex-row low:items-stretch low:justify-start low:gap-[2.6em]">
+          <div className="flex max-w-[74%] flex-col gap-[0.5em] max-lg:max-w-none short:w-[28%] short:shrink-0 short:self-center short:gap-[0.35em] low:w-[30%] low:max-w-none low:shrink-0 low:self-center">
             <span data-line className="block">
               <span className="block text-caption uppercase tracking-[0.34em] text-blade-copper">
                 {slide.eyebrow}
@@ -439,13 +457,16 @@ export function Features() {
             </span>
             {slide.headline.map((l) => (
               <span key={l} data-line className="block">
-                <span className="block text-headline uppercase text-blade-cream max-md:text-subhead">{l}</span>
+                <span className="block text-headline uppercase text-blade-cream max-md:text-subhead short:text-subhead">{l}</span>
               </span>
             ))}
             <span data-slide-rule aria-hidden="true" className="mt-[0.3em] block h-px w-[32%] bg-blade-copper" />
           </div>
 
-          <div className="flex min-h-0 max-w-[74%] flex-col gap-[1.1em] overflow-hidden max-lg:max-w-none">
+          <div
+            data-overflow-ok={cramped || undefined}
+            className="flex min-h-0 max-w-[74%] flex-col gap-[1.1em] overflow-hidden max-lg:max-w-none phone-sm:overflow-y-auto short:min-w-0 short:flex-1 short:justify-center-safe short:gap-[0.7em] short:overflow-y-auto low:min-w-0 low:max-w-none low:flex-1 low:justify-center-safe low:overflow-y-auto scrollbar-none"
+          >
             <SlideBody slide={slide} />
           </div>
         </div>
@@ -476,7 +497,7 @@ export function Features() {
           </ol>
 
           <div className="flex items-center gap-[1.4em]">
-            <span className="text-caption tabular-nums tracking-[0.3em] text-blade-cream/70">
+            <span className="whitespace-nowrap text-caption tabular-nums tracking-[0.3em] text-blade-cream/70">
               {String(index + 1).padStart(2, '0')} / {String(FEATURE_SLIDES.length).padStart(2, '0')}
             </span>
             <button

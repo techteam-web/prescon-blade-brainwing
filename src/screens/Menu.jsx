@@ -74,7 +74,7 @@ function MenuRow({ section, index, onEnter, onSelect, disabled, active }) {
       }}
       onBlur={() => hover(false)}
       onClick={() => onSelect(section.id, index)}
-      className="group relative grid w-full grid-cols-[auto_auto_1fr] items-center gap-[1em] py-[0.62em] text-left"
+      className="group relative grid w-full grid-cols-[auto_auto_1fr] items-center gap-[1em] py-[0.62em] text-left short:py-[0.3em] tiny:py-[0.1em]"
     >
       {/* A soft pool of shade that follows the hovered row, so the label never has to
           compete with whatever is behind it. */}
@@ -110,7 +110,7 @@ function MenuRow({ section, index, onEnter, onSelect, disabled, active }) {
       <span
         data-menu-label
         data-flip-id={`ttl:${section.id}`}
-        className="block truncate text-subhead font-medium uppercase text-blade-cream"
+        className="block text-subhead font-medium uppercase text-blade-cream"
         style={{ textShadow: '0 1px 14px rgb(5 4 3 / 0.85), 0 0 3px rgb(5 4 3 / 0.7)' }}
       >
         {section.label}
@@ -242,8 +242,11 @@ export function Menu() {
         />
       </div>
 
-      <div className="screen-inset relative z-10 grid h-full min-h-0 grid-cols-[minmax(0,42%)_1fr] max-md:grid-cols-1">
-        <div ref={menuRef} className="relative flex min-h-0 flex-col justify-center max-md:justify-end max-md:pb-[6vh]">
+      {/* 42% on a desktop; a tablet or landscape phone gives the list more, since at 42%
+          the longest label ("360 Degree Panoramic Views") was cut to an ellipsis. On a
+          phone the list has the full width and wraps a long label instead. */}
+      <div className="screen-inset relative z-10 grid h-full min-h-0 grid-cols-[minmax(0,42%)_1fr] max-lg:grid-cols-[minmax(0,62%)_1fr] max-md:grid-cols-1 short:grid-cols-[minmax(0,62%)_1fr]">
+        <div ref={menuRef} className="relative flex min-h-0 flex-col justify-center max-md:justify-end max-md:pb-[6vh] short:justify-center short:pb-0">
           <div className="relative flex min-h-0 gap-[1.4em]">
             <span data-menu-rule aria-hidden="true" className="w-px shrink-0 origin-top bg-blade-copper" />
             <nav className="flex min-h-0 min-w-0 flex-1 flex-col justify-center">

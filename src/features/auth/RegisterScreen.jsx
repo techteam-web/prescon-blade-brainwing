@@ -46,7 +46,7 @@ export function RegisterScreen({ onSent }) {
   return (
     <form onSubmit={submit} className="flex w-full flex-col items-stretch gap-[1.8em]">
       <div className="flex flex-col items-center gap-[0.4em] text-center">
-        <h1 className="text-[1.1rem]">Enter The Blade</h1>
+        <h1 className="text-[1.1rem]">Enter Prescon Chambers</h1>
         <p className="text-[0.85rem] text-blade-cream/60">
           Verify your phone number to continue.
         </p>

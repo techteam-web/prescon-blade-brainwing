@@ -186,11 +186,15 @@ export function EnterPortal({
       {...rest}
     >
       <span aria-hidden="true" className="enter-portal-panel" />
-      <span aria-hidden="true" className="enter-portal-fill">
+      {/* The fill and the sheens are wider than the button by design (the fill is
+          inflated so its skewed edge covers the corners; the sheen travels past both
+          ends) and the button clips them. data-overflow-ok tells the dev overflow guard
+          that spill is the design, not a layout fault. */}
+      <span aria-hidden="true" data-overflow-ok className="enter-portal-fill">
         <span data-portal-fill className="enter-portal-fill-bar" />
       </span>
-      <span data-portal-sheen aria-hidden="true" className="enter-portal-sheen" />
-      <span data-portal-sheen-hit aria-hidden="true" className="enter-portal-sheen" />
+      <span data-portal-sheen aria-hidden="true" data-overflow-ok className="enter-portal-sheen" />
+      <span data-portal-sheen-hit aria-hidden="true" data-overflow-ok className="enter-portal-sheen" />
       {/* Redraws the border's one edge that clip-path clips away — see the comment on
           .enter-portal-edge. */}
       <span aria-hidden="true" className="enter-portal-edge" />

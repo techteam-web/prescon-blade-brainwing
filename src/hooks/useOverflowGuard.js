@@ -76,7 +76,10 @@ export function useOverflowGuard(ref, label) {
         continue;
       }
 
-      const scrollable = style.overflow !== 'visible' && style.overflowY !== 'visible';
+      // `overflow: clip` cuts content off exactly like `hidden` but is not a scroll
+      // container — nothing can ever scroll it, so its clipped spill is design.
+      const unscrollable = (v) => v === 'visible' || v === 'clip';
+      const scrollable = !unscrollable(style.overflowX) || !unscrollable(style.overflowY);
       if (
         scrollable &&
         (el.scrollHeight - el.clientHeight > LEADING_SLACK ||

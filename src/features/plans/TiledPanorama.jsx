@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import Marzipano from 'marzipano';
+import { loadMarzipano } from '../../lib/marzipano';
 import { useGSAP } from '../../gsap/Gsapconfig';
 import { APP_DATA } from '../../data/data';
 
@@ -84,78 +84,92 @@ export function TiledPanorama({
       const scene = APP_DATA.scenes.find((s) => s.id === sceneId);
       if (!el || !scene) return undefined;
 
-      const viewer = new Marzipano.Viewer(el, { controls: { mouseViewMode: 'drag' } });
+      // The library arrives asynchronously (see src/lib/marzipano.js). Everything built
+      // once it does is torn down by `teardown`; if this effect is cleaned up first,
+      // `cancelled` stops the late arrival from building a viewer nobody will destroy.
+      let cancelled = false;
+      let teardown = null;
 
-      // No cubeMapPreviewUrl: that single low-res (256px) image was the visible "blurry
-      // for a moment" flash on open. Without it, Marzipano requests real tiles from the
-      // smallest level up — level 0 (512px, one tile per face) loads about as fast and
-      // is sharper, and pinFirstLevel below keeps it resident as the fallback while
-      // higher levels stream in.
-      const source = Marzipano.ImageUrlSource.fromString(
-        `/assets/panoramas/tiles/${scene.id}/{z}/{f}/{y}/{x}.jpg`,
-      );
-      const geometry = new Marzipano.CubeGeometry(scene.levels);
+      loadMarzipano().then((Marzipano) => {
+        if (cancelled) return;
+        const viewer = new Marzipano.Viewer(el, { controls: { mouseViewMode: 'drag' } });
 
-      const panCenter = (panCenterDeg ?? initialYaw) * DEG;
-      // Zoom is never part of what `panDeg` restricts — see the ZOOM_MIN/MAX comment on
-      // the flat viewer for why: a fixed framing still lets a visitor lean in on detail.
-      // vfov max capped well under Marzipano's 100°+ ceiling: a rectilinear (perspective)
-      // projection stretches hard toward the edges at very wide fov, which reads as blur
-      // once a visitor zooms all the way out — 90° keeps the "zoom out" gesture usable
-      // without hitting that distortion.
-      const limiter = Marzipano.util.compose(
-        Marzipano.RectilinearView.limit.resolution(scene.faceSize),
-        Marzipano.RectilinearView.limit.vfov(24 * DEG, 90 * DEG),
-        Marzipano.RectilinearView.limit.pitch(pitchMinDeg * DEG, pitchMaxDeg * DEG),
-        windowYawLimiter(panCenter, panDeg == null ? null : panDeg * DEG),
-      );
-
-      const view = new Marzipano.RectilinearView(
-        {
-          yaw: initialYaw * DEG,
-          pitch: initialPitch * DEG,
-          fov: fovDeg != null ? fovDeg * DEG : scene.initialViewParameters.fov,
-        },
-        limiter,
-      );
-
-      const mzScene = viewer.createScene({ source, geometry, view, pinFirstLevel: true });
-      mzScene.switchTo();
-      setReady(true);
-      onReady?.();
-
-      let pendingFrame = null;
-      const reportView = () => {
-        if (pendingFrame != null) return;
-        pendingFrame = requestAnimationFrame(() => {
-          pendingFrame = null;
-          onViewChange?.((view.yaw() * 180) / Math.PI);
-        });
-      };
-      view.addEventListener('change', reportView);
-      reportView();
-
-      if (autorotate) {
-        viewer.setIdleMovement(
-          IDLE_MS,
-          Marzipano.autorotate({ yawSpeed: AUTOROTATE_YAW_SPEED, targetPitch: null }),
+        // No cubeMapPreviewUrl: that single low-res (256px) image was the visible "blurry
+        // for a moment" flash on open. Without it, Marzipano requests real tiles from the
+        // smallest level up — level 0 (512px, one tile per face) loads about as fast and
+        // is sharper, and pinFirstLevel below keeps it resident as the fallback while
+        // higher levels stream in.
+        const source = Marzipano.ImageUrlSource.fromString(
+          `/assets/panoramas/tiles/${scene.id}/{z}/{f}/{y}/{x}.jpg`,
         );
-      }
+        const geometry = new Marzipano.CubeGeometry(scene.levels);
 
-      // A locked unit (panDeg 0) drops the pan controls outright rather than relying on
-      // the limiter alone — dragging visibly straining against a wall it can't move past
-      // reads as broken, not "there's nothing else to see here". Zoom controls are
-      // deliberately left out of this list.
-      if (panDeg === 0) {
-        const controls = viewer.controls();
-        for (const id of PAN_METHODS) controls.disableMethod(id);
-        for (const id of PAN_METHOD_GROUPS) controls.disableMethodGroup(id);
-      }
+        const panCenter = (panCenterDeg ?? initialYaw) * DEG;
+        // Zoom is never part of what `panDeg` restricts — see the ZOOM_MIN/MAX comment on
+        // the flat viewer for why: a fixed framing still lets a visitor lean in on detail.
+        // vfov max capped well under Marzipano's 100°+ ceiling: a rectilinear (perspective)
+        // projection stretches hard toward the edges at very wide fov, which reads as blur
+        // once a visitor zooms all the way out — 90° keeps the "zoom out" gesture usable
+        // without hitting that distortion.
+        const limiter = Marzipano.util.compose(
+          Marzipano.RectilinearView.limit.resolution(scene.faceSize),
+          Marzipano.RectilinearView.limit.vfov(24 * DEG, 90 * DEG),
+          Marzipano.RectilinearView.limit.pitch(pitchMinDeg * DEG, pitchMaxDeg * DEG),
+          windowYawLimiter(panCenter, panDeg == null ? null : panDeg * DEG),
+        );
+
+        const view = new Marzipano.RectilinearView(
+          {
+            yaw: initialYaw * DEG,
+            pitch: initialPitch * DEG,
+            fov: fovDeg != null ? fovDeg * DEG : scene.initialViewParameters.fov,
+          },
+          limiter,
+        );
+
+        const mzScene = viewer.createScene({ source, geometry, view, pinFirstLevel: true });
+        mzScene.switchTo();
+        setReady(true);
+        onReady?.();
+
+        let pendingFrame = null;
+        const reportView = () => {
+          if (pendingFrame != null) return;
+          pendingFrame = requestAnimationFrame(() => {
+            pendingFrame = null;
+            onViewChange?.((view.yaw() * 180) / Math.PI);
+          });
+        };
+        view.addEventListener('change', reportView);
+        reportView();
+
+        if (autorotate) {
+          viewer.setIdleMovement(
+            IDLE_MS,
+            Marzipano.autorotate({ yawSpeed: AUTOROTATE_YAW_SPEED, targetPitch: null }),
+          );
+        }
+
+        // A locked unit (panDeg 0) drops the pan controls outright rather than relying on
+        // the limiter alone — dragging visibly straining against a wall it can't move past
+        // reads as broken, not "there's nothing else to see here". Zoom controls are
+        // deliberately left out of this list.
+        if (panDeg === 0) {
+          const controls = viewer.controls();
+          for (const id of PAN_METHODS) controls.disableMethod(id);
+          for (const id of PAN_METHOD_GROUPS) controls.disableMethodGroup(id);
+        }
+
+        teardown = () => {
+          view.removeEventListener('change', reportView);
+          if (pendingFrame != null) cancelAnimationFrame(pendingFrame);
+          viewer.destroy();
+        };
+      });
 
       return () => {
-        view.removeEventListener('change', reportView);
-        if (pendingFrame != null) cancelAnimationFrame(pendingFrame);
-        viewer.destroy();
+        cancelled = true;
+        teardown?.();
       };
     },
     {

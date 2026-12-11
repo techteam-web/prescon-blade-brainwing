@@ -38,7 +38,7 @@ export const FLOOR_PANORAMAS = {
   'f34': { sceneId: '3-floor-34', label: '34th Floor', northDeg: 180},
   'f35': { sceneId: '2-floor-35', label: '35th Floor',northDeg:180},
   'f36-40': { sceneId: '1-floor-40', label: '40th Floor',northDeg:180},
-  crown: { sceneId: '0-floor-crown', label: 'The Crown' },
+  crown: { sceneId: '0-floor-crown', label: 'The Sky Chambers' },
 };
 
 export const getFloorPanorama = (zoneId) => (zoneId ? (FLOOR_PANORAMAS[zoneId] ?? null) : null);

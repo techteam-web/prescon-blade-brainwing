@@ -190,9 +190,9 @@ export function Amenities() {
         key={render.id}
         data-slot={role}
         data-overflow-ok
-        className={`absolute inset-0 flex max-md:flex-col ${role === 'in' ? 'z-[3]' : 'z-[2]'}`}
+        className={`absolute inset-0 flex max-md:flex-col short:flex-row ${role === 'in' ? 'z-[3]' : 'z-[2]'}`}
       >
-        <div className={`relative h-full w-full ${panel ? 'max-md:h-[54%] md:w-[60%]' : ''}`}>
+        <div className={`relative h-full w-full ${panel ? 'max-md:h-[47%] phone-sm:h-[38%] md:w-[60%] short:h-full short:w-[50%]' : ''}`}>
           {/* The render's own LQIP, blown up — the colour of the room, not letterboxing.
               Deepened and saturated hard: a 24px thumbnail blown up averages towards mud,
               and on a bright render that mud reads as flat grey card either side of the
@@ -229,12 +229,20 @@ export function Amenities() {
 
         {/* The copy panel — the client's own slide layout: level, headline, body, bullet
             list, on a solid ground beside the render. Rides inside the same masked slide
-            as the image, so it wipes in with it rather than cutting to new copy. */}
+            as the image, so it wipes in with it rather than cutting to new copy.
+
+            Landscape phones (short:): image and panel split the width evenly, side by
+            side even below md (stacked, the panel got under half of a 375px-tall
+            screen), and the panel is padded clear of the top rail and of the counter row
+            and MahaRERA note at its foot — it spans the full screen height, so the
+            rail's lockup otherwise sat on its headline. 3vw is the screen margin there
+            (--screen-margin is 3% of the width on short screens); a percentage here
+            would resolve against this panel's own width instead. */}
         {panel && (
-          <div className="relative flex min-h-0 w-full flex-1 flex-col justify-center gap-[0.9em] overflow-hidden bg-blade-black px-[8%] py-[6%] max-md:px-[7%] max-md:py-[5%] md:w-[40%] md:flex-none md:px-[5%]">
+          <div className="relative flex min-h-0 w-full flex-1 flex-col justify-center gap-[0.9em] overflow-hidden bg-blade-black px-[8%] py-[6%] max-md:px-[7%] max-md:pt-[5%] max-md:pb-[calc(var(--screen-margin)+var(--chrome-bottom)+2.6em)] phone-sm:gap-[0.55em] md:w-[40%] md:flex-none md:px-[5%] short:w-[50%] short:flex-none short:px-[4%] short:pt-[calc(3vw+var(--chrome-top)+0.4em)] short:pb-[calc(3vw+var(--chrome-bottom)+2.4em)]">
             <div aria-hidden="true" className="sheen-soft absolute inset-0" />
-            <div className="relative flex flex-col gap-[0.9em]">
-              <span data-panel-anim className="block text-subhead uppercase tracking-[0.3em] text-blade-copper">
+            <div className="relative flex flex-col gap-[0.9em] short:gap-[0.45em]">
+              <span data-panel-anim className="block text-subhead uppercase tracking-[0.3em] text-blade-copper short:text-caption">
                 {panel.level}
               </span>
               <div className="flex flex-col gap-[0.1em]">
@@ -242,18 +250,18 @@ export function Amenities() {
                   <span
                     key={line}
                     data-panel-anim
-                    className="block text-headline uppercase text-blade-cream max-md:text-subhead"
+                    className="block text-headline uppercase text-blade-cream max-md:text-subhead short:text-subhead"
                   >
                     {line}
                   </span>
                 ))}
               </div>
               <span aria-hidden="true" data-panel-anim className="block h-px w-[20%] bg-blade-copper" />
-              <p data-panel-anim className="max-w-[52ch] text-body text-blade-cream/80 max-md:text-caption">
+              <p data-panel-anim className="max-w-[52ch] text-body text-blade-cream/80 max-md:text-caption short:text-caption">
                 {panel.body}
               </p>
               {panel.list?.length ? (
-                <ul data-panel-anim className="flex flex-col gap-[0.4em] pt-[0.1em]">
+                <ul data-panel-anim className="flex flex-col gap-[0.4em] pt-[0.1em] short:grid short:grid-cols-2 short:gap-x-[1em] short:gap-y-[0.25em]">
                   {panel.list.map((item) => (
                     <li key={item} className="flex items-baseline gap-[0.7em] text-caption text-blade-cream/75">
                       <span aria-hidden="true" className="h-[0.35em] w-[0.35em] shrink-0 rounded-full bg-blade-copper" />
@@ -319,7 +327,7 @@ export function Amenities() {
             </div>
 
             <div className="pointer-events-auto flex items-center gap-[1.4em]">
-              <span className="text-caption tabular-nums tracking-[0.3em] text-blade-cream/75">
+              <span className="whitespace-nowrap text-caption tabular-nums tracking-[0.3em] text-blade-cream/75">
                 {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
               </span>
               <button type="button" onClick={() => move(-1)} aria-label="Previous render" className="group/n text-blade-cream">

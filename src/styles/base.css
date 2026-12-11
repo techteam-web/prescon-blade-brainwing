@@ -16,6 +16,14 @@
   html {
     background: var(--color-blade-black);
     -webkit-text-size-adjust: 100%;
+    /* The type scale and most sizes are rem-capped clamps, so above 1920×1080 the
+       layout stopped growing: on a 4K TV every page was the 1920 page at its pixel
+       size, a small island in the middle of the screen. The root size follows the
+       screen from the 1920×1080 reference up — 1rem is 16px there and below, 21.3px at
+       2560×1440, 32px at 3840×2160 — so a big screen gets the reference layout scaled,
+       not stretched. min() of width and height keeps ultrawide and tall screens in
+       proportion. */
+    font-size: clamp(1rem, min(0.8333vw, 1.4815vh), 2rem);
   }
 
   body {
@@ -276,6 +284,18 @@
     will-change: transform;
   }
 
+  /* The same reveal inside a framed opening rather than the whole screen (the Prescon
+     Group print, Group.jsx). The opening is a size container, so the lean and the
+     travel are measured against it: 45cqh ≈ tan(24.12°) × its height, and --reveal
+     counts in cqw instead of vw. */
+  .blade-reveal--frame {
+    --bleed: 45cqh;
+    transform: skewX(calc(-1 * var(--blade-angle))) translateX(calc(var(--reveal) * 1cqw));
+  }
+  .blade-reveal--frame > .blade-reveal-inner {
+    transform: skewX(var(--blade-angle)) translateX(calc(var(--reveal) * -1cqw));
+  }
+
   /* The travelling edge: a copper hairline on the mask's leading edge. It carries no
      transform of its own — it lives inside .blade-reveal, so it is already skewed to the
      blade angle and already travelling, and it leaves the frame when the mask does. */
@@ -318,7 +338,13 @@
     align-items: center;
     gap: 1.35em;
     padding: 1.05em 1.9em;
+    /* clip, not hidden: the fill and sheen layers deliberately run past the button and
+       must be cut off, but a `hidden` box is still a scroll container (scrollable from
+       script), which is exactly what LAW 1's overflow guard looks for. `clip` paints
+       the same and is not scrollable. `hidden` stays first as the fallback for engines
+       that predate `clip`. */
     overflow: hidden;
+    overflow: clip;
     isolation: isolate;
     border: 1px solid rgb(202 142 91 / 0.45);
     background: transparent;
@@ -424,6 +450,15 @@
     padding: 0.68em 1.3em;
   }
 
+  /* Below 300px (Galaxy Fold folded, 280px) MENU + HOME at full padding left the logo
+     opposite no room and pushed it off the right edge. */
+  @media (max-width: 299.98px) {
+    .enter-portal--sm {
+      gap: 0.5em;
+      padding: 0.62em 0.85em;
+    }
+  }
+
   .enter-portal--sm .enter-portal-panel {
     background: linear-gradient(180deg, rgb(36 26 21 / 0.6), rgb(11 8 7 / 0.55));
     backdrop-filter: blur(10px);
@@ -480,6 +515,40 @@
   }
   .sheen-soft {
     background-image: var(--sheen-soft);
+  }
+
+  /* A light that crosses a line of type. The glyphs are filled by --shimmer-base
+     (default: the copper gradient) clipped to the text, with a narrow band of
+     --shimmer-light laid over it. The band layer is 2.5× the text's width; at the
+     default --sheen-x of 110% it sits just off the left edge, and sliding --sheen-x
+     to -10% (GSAP, Group.jsx) carries it across and off the right. Left alone it is
+     simply the base colour, so reduced motion needs nothing extra.
+     --shimmer-band is the band's half-width as a share of that 2.5× layer (default
+     10%, so the band is half the text's width); short lines widen it so the light is
+     big enough to see.
+     The fill is cleared with -webkit-text-fill-color rather than `color`, so a text
+     colour utility on the same element can't win it back. Descendants inherit that
+     clear fill, so a child that sits on its own layer (a transform, filter, opacity
+     < 1) goes invisible — the clipped background can't see into it. */
+  .shimmer-text {
+    background-image:
+      linear-gradient(
+        100deg,
+        transparent calc(50% - var(--shimmer-band, 10%)),
+        var(--shimmer-light, rgb(255 248 236)) 50%,
+        transparent calc(50% + var(--shimmer-band, 10%))
+      ),
+      var(--shimmer-base, var(--copper-gradient));
+    background-size:
+      250% 100%,
+      100% 100%;
+    background-position:
+      var(--sheen-x, 110%) 0,
+      0 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   /* The information screens still get no sheen — but they no longer sit on a flat field
