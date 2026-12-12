@@ -26,10 +26,10 @@ export function ReraNote() {
         className="flex flex-col items-end text-right text-blade-cream/85 [text-shadow:0_0_8px_rgb(0_0_0/0.9)]"
         style={{ opacity: hidden ? 0 : 1, transition: 'opacity 0.45s ease' }}
       >
-        <span className="text-[clamp(0.7rem,0.85vw,1.05rem)] leading-tight tracking-wide max-sm:text-[0.6rem]">
+        <span className="text-[clamp(0.35rem,0.425vw,0.525rem)] leading-tight tracking-wide max-sm:text-[0.3rem]">
           {RERA.label}
         </span>
-        <span className="text-[clamp(0.95rem,1.25vw,1.6rem)] font-medium leading-tight tracking-[0.06em] max-sm:text-[0.8rem]">
+        <span className="text-[clamp(0.475rem,0.625vw,0.8rem)] font-medium leading-tight tracking-[0.06em] max-sm:text-[0.4rem]">
           {RERA.number}
         </span>
       </p>

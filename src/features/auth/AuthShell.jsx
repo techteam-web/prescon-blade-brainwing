@@ -10,7 +10,7 @@ export function AuthShell({ children }) {
     <div className="flex w-full max-w-[26rem] flex-col items-center gap-[2.2em] px-[var(--screen-margin)]">
       <div className="flex flex-col items-center gap-[1.1em]">
         <PresconLogo className="w-[clamp(3.2rem,7vw,4.2rem)]" />
-        <Wordmark className="w-[clamp(11rem,26vw,14rem)]" />
+        <Wordmark gradient className="w-[clamp(11rem,26vw,14rem)]" />
       </div>
       <Hairline className="max-w-[8rem]" />
       <div className="flex w-full flex-col items-stretch gap-[1.6em]">{children}</div>

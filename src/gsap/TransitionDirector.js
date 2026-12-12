@@ -13,7 +13,6 @@
 // the second half in development.
 
 import { gsap, SplitText, D, E, prefersReducedMotion, durationScale } from './Gsapconfig';
-import { slashGrower } from './slash';
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -304,7 +303,7 @@ function partsOf(el) {
     brand: el?.querySelector('[data-menu-brand]') ?? null,
     landing,
     eyebrow: el?.querySelector('[data-landing-eyebrow]') ?? null,
-    // Same corner-mark exclusion as introSequence below — Landing carries both the
+    // Corner-mark exclusion — Landing carries both the
     // fixed, never-animated corner BrandLockup and its own hero mark.
     lockup: el?.querySelector('[data-wordmark]:not([data-menu-brand]):not([data-corner-mark])') ?? null,
     enter: el?.querySelector('[data-enter]') ?? null,
@@ -380,111 +379,94 @@ export function plateSlide({ outEl, inEl, tl, opts = {} }) {
   return tl;
 }
 
-// Fullscreen granted → landing, ~4.2s, runs once.
-export function introSequence({ inEl, chrome, tl, cleanups }) {
-  const strike = chrome.introLine;
-  // Landing carries TWO [data-wordmark] instances: the fixed corner BrandLockup
-  // (marked data-corner-mark, never animates — see the comment on it in
-  // Landing.jsx) and the hero mark beside the headline, which is the one that
-  // actually travels from centre stage to its resting position. Excluding the
-  // corner mark from both queries used to leave it stuck mid-transition: ripped
-  // out to centre screen and animated back, while the real hero mark just sat
-  // there untouched.
-  const marks = q(inEl, '[data-wordmark-path]').filter((p) => !p.closest('[data-corner-mark]'));
-  const slash =
-    q(inEl, '[data-wordmark-slash]').find((p) => !p.closest('[data-corner-mark]')) ?? null;
-  const growSlash = slashGrower(slash);
-  const eyebrow = inEl?.querySelector('[data-landing-eyebrow]') ?? null;
-  const byline = inEl?.querySelector('[data-landing-byline]') ?? null;
+// Logo film → landing. The film (IntroFilm.jsx) ends on the Prescon Chambers logo,
+// centred. On entry the landing's own hero mark is laid exactly over that logo, so as
+// the film fades the logo seems to stay put — then it travels to its place above
+// ENTER EXPERIENCE while the render, the headline and the rest arrive around it.
+//
+// Where the film's logo sits on screen. Both cuts are shown `object-fit: cover` and
+// keep the logo centred; its ink is this fraction of the frame's width (measured off
+// the client's matte, see public/intro-logo-mask*.png).
+const FILM = {
+  wide: { w: 1920, h: 1080, logo: 0.477 },
+  tall: { w: 1080, h: 1920, logo: 0.678 },
+};
+
+function filmLogoOnScreen() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const f = window.matchMedia('(orientation: portrait)').matches ? FILM.tall : FILM.wide;
+  const s = Math.max(vw / f.w, vh / f.h);
+  return { cx: vw / 2, cy: vh / 2, width: f.w * f.logo * s };
+}
+
+// The union of the mark's drawn shapes: the box the film's logo has to be matched to.
+// The <svg> box itself carries padding the artwork does not.
+function inkBox(lockup) {
+  const parts = q(lockup, '[data-wordmark-path],[data-wordmark-slash]');
+  if (!parts.length) return lockup.getBoundingClientRect();
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+  for (const p of parts) {
+    const x = p.getBoundingClientRect();
+    l = Math.min(l, x.left);
+    t = Math.min(t, x.top);
+    r = Math.max(r, x.right);
+    b = Math.max(b, x.bottom);
+  }
+  return { left: l, top: t, width: r - l, height: b - t };
+}
+
+export function arrive({ inEl, tl, cleanups }) {
+  const lockup = inEl?.querySelector('[data-wordmark]:not([data-corner-mark])') ?? null;
   const hero = inEl?.querySelector('[data-hero]') ?? null;
   const scrim = inEl?.querySelector('[data-scrim]') ?? null;
-  const lockup = inEl?.querySelector('[data-wordmark]:not([data-corner-mark])') ?? null;
-  const lines = splitLines(headlineOf(inEl), cleanups);
   const enter = inEl?.querySelector('[data-enter]') ?? null;
   const enterRule = inEl?.querySelector('[data-enter] [data-control-rule]') ?? null;
   const disclaimer = inEl?.querySelector('[data-landing-disclaimer]') ?? null;
+  const lines = splitLines(headlineOf(inEl), cleanups);
+  // The screen's ambient wash (.ambient) is a copper gradient pinned to the left. The
+  // render covers it once it is in, but until then it would show as a lit patch behind
+  // a logo that should be sitting on the film's plain dark ground. Held flat until the
+  // render has arrived.
+  const ground = inEl?.matches?.('[data-screen-root]')
+    ? inEl
+    : (inEl?.querySelector('[data-screen-root]') ?? null);
 
-  // Stroke-draw needs a measured path length per glyph contour.
-  for (const p of marks) {
-    const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
-    gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
-  }
-
-  // The mark starts centred in the viewport and travels to its landing position. Its
-  // rest position is wherever the layout puts it, so the offset is measured rather than
-  // authored — and measured after fonts are ready, which the gate guarantees.
-  const travel = { x: 0, y: 0, scale: 1 };
-  // Where the strike lands: exactly on the mark's own slash through the A, as that
-  // slash will sit while the mark is held at centre stage. A skewX'd bar with flat ends
-  // IS the slash's shape (a parallelogram with horizontal cuts), so matching its centre,
-  // height and horizontal thickness makes the strike lie on it precisely.
-  const cx = window.innerWidth / 2;
-  const cy = window.innerHeight / 2;
-  const landAt = { left: cx, top: cy, height: window.innerHeight * 0.34, width: 1 };
+  // Rest position is wherever the layout puts the mark, so the start is measured.
+  const from = { x: 0, y: 0, scale: 1 };
   if (lockup) {
-    const r = lockup.getBoundingClientRect();
-    travel.x = cx - (r.left + r.width / 2);
-    travel.y = cy - (r.top + r.height / 2);
-    travel.scale = Math.min(1.45, (window.innerWidth * 0.34) / Math.max(r.width, 1));
-
-    const svg = slash?.ownerSVGElement;
-    if (slash && svg) {
-      growSlash(1); // measure the whole slash, whatever state an earlier run left it in
-      const sr = slash.getBoundingClientRect();
-      const [topL, topR] = slash.dataset.full.trim().split(/\s+/).map((p) => p.split(',').map(Number));
-      const unit = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
-      // Centre-stage = rest position scaled about the lockup's centre, then moved to
-      // the viewport centre (gsap's default transform-origin is the element centre).
-      landAt.left = cx + (sr.left + sr.width / 2 - (r.left + r.width / 2)) * travel.scale;
-      landAt.top = cy + (sr.top + sr.height / 2 - (r.top + r.height / 2)) * travel.scale;
-      landAt.height = sr.height * travel.scale;
-      landAt.width = Math.max(1, (topR[0] - topL[0]) * unit * travel.scale);
-    }
+    const el = lockup.getBoundingClientRect();
+    const ink = inkBox(lockup);
+    const film = filmLogoOnScreen();
+    const scale = film.width / Math.max(ink.width, 1);
+    // gsap scales about the element's centre; move the INK centre onto the film's.
+    const elCx = el.left + el.width / 2;
+    const elCy = el.top + el.height / 2;
+    const inkCx = ink.left + ink.width / 2;
+    const inkCy = ink.top + ink.height / 2;
+    from.scale = scale;
+    from.x = film.cx - elCx - (inkCx - elCx) * scale;
+    from.y = film.cy - elCy - (inkCy - elCy) * scale;
   }
-  growSlash(0); // hidden until the strike lands on it
-  const slashState = { p: 0 };
 
   tl.set(inEl, { autoAlpha: 1, zIndex: 2 })
-    .set(strike, {
-      autoAlpha: 1,
-      scaleY: 0,
-      skewX: 0,
-      transformOrigin: 'center center',
-      left: landAt.left,
-      top: landAt.top,
-      height: landAt.height,
-      width: landAt.width,
-      marginTop: -landAt.height / 2,
-      marginLeft: -landAt.width / 2,
-    })
-    .set(lockup, { autoAlpha: 1, x: travel.x, y: travel.y, scale: travel.scale })
-    .set(has(marks) ? marks : {}, { fillOpacity: 0, strokeOpacity: 1 })
-    .set(some(eyebrow, byline, enter, disclaimer), { autoAlpha: 0 })
-    .set(some(eyebrow), { letterSpacing: '1.2em' })
-    .set(some(byline), { y: 12 })
-    .set(some(hero, scrim), { autoAlpha: 0 })
-    .set(some(hero), { scale: 1.18 })
-    .set(some(enterRule), { scaleX: 0, transformOrigin: 'left center' });
+    .set(some(ground), { backgroundImage: 'none' })
+    .set(some(lockup), { autoAlpha: 1, x: from.x, y: from.y, scale: from.scale })
+    // The corner lockup is not in this list: it is the fixed brand anchor and is on
+    // screen from the first frame, like it is on every other screen.
+    .set(some(hero, scrim, enter, disclaimer), { autoAlpha: 0 })
+    .set(some(hero), { scale: 1.12 })
+    .set(some(enterRule), { scaleX: 0, transformOrigin: 'left center' })
+    .addLabel('swap', 0);
 
-  tl.to(strike, { scaleY: 1, duration: 0.9 }, 0.2)
-    // The line tilts onto the blade — the mark's own slash angle (see --blade-angle in
-    // theme.css), and it is already standing where that slash is, so it lands on the A.
-    .to(strike, { skewX: -bladeAngle(), duration: 0.5 }, 0.75)
-    // The strike becomes the mark's slash, and in its wake the letters write themselves.
-    .to(slashState, { p: 1, duration: 0.01, onUpdate: () => growSlash(slashState.p) }, 1.25)
-    .to(strike, { autoAlpha: 0, duration: 0.35, ease: E.in }, 1.25)
-    .to(has(marks) ? marks : {}, { strokeDashoffset: 0, duration: 1.1 }, 1.05)
-    .to(has(marks) ? marks : {}, { fillOpacity: 1, strokeOpacity: 0, duration: 0.5 }, 1.85)
-    .to(some(eyebrow), { autoAlpha: 1, letterSpacing: '0.5em', duration: 0.9 }, 1.3)
-    .to(some(byline), { autoAlpha: 1, y: 0, duration: 0.7 }, 1.45)
-    .to(some(hero, scrim), { autoAlpha: 1, duration: 2.4 }, 2.1)
-    .to(some(hero), { scale: 1, duration: 2.4 }, 2.1)
-    // The mark travels from centre to its landing position.
-    .to(some(lockup), { x: 0, y: 0, scale: 1, duration: 1.1 }, 2.4)
-    .addLabel('swap', 2.4)
-    .to(some(enterRule), { scaleX: 1, duration: 0.7 }, 3.6)
-    .to(some(enter, disclaimer), { autoAlpha: 1, duration: 0.7 }, 3.6);
-  to(tl, lines, { clipPath: LINE_MASK_SHOWN, duration: 1.0, stagger: 0.09 }, 3.1);
+  // The film takes 0.4s to fade off the top; the logo holds still under it, then moves.
+  tl.to(some(lockup), { x: 0, y: 0, scale: 1, duration: 1.5, ease: 'power3.inOut' }, 0.5)
+    .to(some(hero, scrim), { autoAlpha: 1, duration: 1.8, ease: 'power2.out' }, 0.7)
+    .set(some(ground), { clearProps: 'backgroundImage' }, 2.6)
+    .to(some(hero), { scale: 1, duration: 2.4, ease: 'power2.out' }, 0.7)
+    .to(some(enter, disclaimer), { autoAlpha: 1, duration: 0.8 }, 2.0)
+    .to(some(enterRule), { scaleX: 1, duration: 0.7 }, 2.0);
+  to(tl, lines, { clipPath: LINE_MASK_SHOWN, duration: 1.0, stagger: 0.09 }, 1.3);
 
   if (has(lines)) gsap.set(lines, { clipPath: LINE_MASK_HIDDEN });
   return tl;
@@ -495,9 +477,9 @@ export function introSequence({ inEl, chrome, tl, cleanups }) {
 // One transition, played forwards to go deeper and backwards to come back. The pairs
 // table is therefore only deciding which direction the cut runs in.
 const PAIRS = {
-  'gate>intro': introSequence,
-  'gate>landing': introSequence,
-  'intro>landing': introSequence,
+  'gate>intro': arrive,
+  'gate>landing': arrive,
+  'intro>landing': arrive,
 
   'landing>menu': bladeOpen,
   'menu>section': bladeOpen,

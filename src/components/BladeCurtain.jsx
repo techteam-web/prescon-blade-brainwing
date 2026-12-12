@@ -26,10 +26,6 @@ export function BladeCurtain() {
           <span className="blade-split-seam-core" />
         </div>
       </div>
-
-      {/* The intro strike: a line that draws from the centre, tilts to the blade angle
-          and cuts. Runs once, on entry. */}
-      <div ref={ref('introLine')} className="blade-intro-line" />
     </div>
   );
 }

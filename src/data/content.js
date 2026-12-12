@@ -34,6 +34,8 @@ export const RERA = { label: 'MahaRERA Registration No.', number: 'PC11700026028
 
 export const GATE = {
   enter: 'ENTER FULLSCREEN',
+  // Where fullscreen does not exist (iPhone Safari) the same control simply enters.
+  enterPlain: 'ENTER',
   resume: 'RETURN TO FULLSCREEN',
   unsupported: 'Fullscreen is unavailable on this device. The experience continues as is.',
 };

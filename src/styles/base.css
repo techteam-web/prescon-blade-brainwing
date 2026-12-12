@@ -137,17 +137,6 @@
   /* Animated exclusively by src/gsap/TransitionDirector.js. Nothing here has a CSS
      transition — GSAP owns all motion. */
 
-  .blade-intro-line {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    visibility: hidden;
-    background: var(--color-blade-copper);
-    width: 1px;
-    height: 34vh;
-    margin-top: -17vh;
-  }
-
   /* ------------------------------------------------------------- the cut
      THE transition. One mechanism, played forwards to leave a page and backwards to
      arrive at one.
@@ -450,12 +439,31 @@
     padding: 0.68em 1.3em;
   }
 
-  /* Below 300px (Galaxy Fold folded, 280px) MENU + HOME at full padding left the logo
-     opposite no room and pushed it off the right edge. */
-  @media (max-width: 299.98px) {
+  /* Narrow phones (Galaxy Fold folded at 280px up to the 412px Androids): MENU + HOME
+     at full padding left the Prescon lockup opposite no room — it ran off the right
+     edge on a section screen, where both buttons show. The tighter padding is what
+     lets the full lockup (logo, white bar, Chambers mark) stay on every phone. */
+  @media (max-width: 419.98px) {
     .enter-portal--sm {
       gap: 0.5em;
       padding: 0.62em 0.85em;
+    }
+  }
+
+  /* Galaxy Fold folded (280px): even the tight padding leaves MENU + HOME too wide to
+     share the row with the full lockup. The words go to screen readers only and the
+     buttons show their icons, so the lockup still shows on a section screen. */
+  @media (max-width: 299.98px) {
+    .enter-portal--sm {
+      gap: 0;
+    }
+    .enter-portal--sm [data-control-label] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
   }
 
@@ -605,5 +613,139 @@ html[data-frozen] #frozen-layer {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.25s !important;
+  }
+}
+
+/* The intro film (IntroFilm.jsx). Its ground is baked to --color-blade-black and its
+   subject stays inside the middle of the frame, so it simply covers the screen: no
+   letterbox, and so no edge where the film's ground could be seen to differ from the
+   page's by a level or two. */
+.intro-film {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* The call to action under the finished Chambers logo. The film is shown `cover`, so
+   the logo's size on screen is the film's scale times its size in the frame: half its
+   height is 137px of a 1920x1080 frame (wide cut) or 110px of 1080x1920 (tall cut). The
+   offset below is that half-height at whichever scale `cover` picked, plus a gap. */
+.intro-cta {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% + max(7.14vw, 12.69dvh) + clamp(1.5rem, 4.5dvh, 3.2rem));
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(0.7rem);
+  pointer-events: none;
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (orientation: portrait) {
+  .intro-cta {
+    top: calc(50% + max(10.19vw, 5.73dvh) + clamp(1.5rem, 4.5dvh, 3.2rem));
+  }
+}
+
+.intro-cta[data-shown] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* The metal catching the light: a warm band sweeps across the film's final logo every
+   few seconds, and only across the logo. The mask is the client's own matte of that
+   frame (public/intro-logo-mask*.png), sized `cover` exactly as the film is, so it
+   lands on the letters whatever the screen's shape. */
+.intro-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  -webkit-mask: url(/intro-logo-mask.png) center / cover no-repeat;
+  mask: url(/intro-logo-mask.png) center / cover no-repeat;
+}
+
+@media (orientation: portrait) {
+  .intro-shine {
+    -webkit-mask-image: url(/intro-logo-mask-portrait.png);
+    mask-image: url(/intro-logo-mask-portrait.png);
+  }
+}
+
+.intro-shine[data-on] {
+  opacity: 1;
+}
+
+.intro-shine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 36%,
+    rgb(255 226 196 / 0.22) 43%,
+    rgb(255 242 226 / 0.92) 50%,
+    rgb(255 226 196 / 0.22) 57%,
+    transparent 64%
+  );
+  transform: translateX(-70%);
+  animation: intro-shine 4.6s cubic-bezier(0.45, 0, 0.25, 1) 0.6s infinite;
+}
+
+@keyframes intro-shine {
+  0% {
+    transform: translateX(-70%);
+  }
+  42%,
+  100% {
+    transform: translateX(70%);
+  }
+}
+
+/* The call to action in the same metal, catching the same light a beat later. */
+.intro-cta [data-control-label] {
+  background: linear-gradient(
+      100deg,
+      #9a6046 0%,
+      #ca8e5b 30%,
+      #f6d6b8 46%,
+      #ca8e5b 60%,
+      #9a6046 100%
+    )
+    0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: intro-text-shine 4.6s cubic-bezier(0.45, 0, 0.25, 1) 1.1s infinite;
+}
+
+.intro-cta [data-control-rule] {
+  background: linear-gradient(90deg, #9a6046, #f0c9a4 50%, #9a6046);
+}
+
+@keyframes intro-text-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  42%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-shine::before,
+  .intro-cta [data-control-label] {
+    animation: none;
   }
 }

@@ -9,10 +9,10 @@
 // Amenities. Exteriors set the scene, then the interiors carry it — those are what the
 // amenity floors actually are, and they were missing entirely before.
 export const AMENITY_GALLERY = [
+  'gallery-lobby', // The Arrival Gallery — Ground Floor (ENTRANCE LOBBY- FINAL REVISED.jpg)
   'amenity-13', // The Upper Retreat — 12F
   'amenity-14', // The Members' Lounge — 13F
   'amenity-15', // The Sky Chambers — 41F
-  'gallery-lobby', // The Arrival Gallery — Ground Floor (ENTRANCE LOBBY- FINAL REVISED.jpg)
 ];
 
 // Maps a render id above to its matching CONTENT.gallery entry (src/data/content.js),
@@ -106,7 +106,6 @@ export const GALLERY_RENDERS = [
   'gallery-arrival',
   '9-view-9',
   'gallery-lobby',
-  'gallery-lobby-2',
   'gallery-edeck',
   '5-view-5',
   'gallery-cafeteria',

@@ -5,10 +5,8 @@ import presconSrc from '../assets/brand/prescon-logo.png';
 // The Prescon Chambers mark, as vector. The client supplied it only as raster JPGs, so
 // scripts/trace-chambers.py traces the letters (one <path> per letter, holes included)
 // and writes the long diagonal slash through the A as its own exact parallelogram
-// (<polygon data-chambers-slash>). It is inlined, not an <img>, because the gate and the
-// intro animate it: letters draw themselves (stroke-dash, then crossfade to fill), and
-// the slash arrives separately — see FullscreenGate.jsx and introSequence in
-// TransitionDirector.js.
+// (<polygon data-chambers-slash>). It is inlined, not an <img>, so it can take the copper
+// gradient and its paths can be addressed by the page transitions.
 //
 // Every shape shares one fill so the mark reads as one piece. Normally that is flat
 // currentColor; `gradient` swaps it for the client's copper gradient (dark at the lower
@@ -54,10 +52,8 @@ export function Wordmark({
     <span
       data-wordmark
       // Set by BrandLockup only. The fixed corner mark never animates — see the
-      // comment on it in Landing.jsx — so introSequence (TransitionDirector.js)
-      // excludes anything carrying this flag when it picks which [data-wordmark]
-      // is "the" lockup to travel from centre stage to its resting position, and
-      // which letters and slash are the ones being drawn.
+      // comment on it in Landing.jsx — so the page transitions exclude anything
+      // carrying this flag.
       {...(corner ? { 'data-corner-mark': true } : null)}
       role="img"
       aria-label={title}
@@ -88,6 +84,10 @@ export function PresconLogo({ className = '', title = 'Prescon' }) {
 // The fixed top-right anchor: Prescon lockup, the blade slash, the Prescon Chambers mark.
 // Same three elements, same order, everywhere it appears — TopRail (menu/section) and
 // any other screen that wants the permanent corner mark rather than a hero placement.
+//
+// The Chambers mark carries the same copper gradient as the hero mark beside the
+// landing headline, with a white divider between it and the Prescon logo — on every
+// screen, not just the landing.
 export function BrandLockup({ className = '' }) {
   return (
     <div className={`flex shrink-0 items-center gap-[0.4em] max-sm:gap-[0.16em] ${className}`}>
@@ -96,8 +96,8 @@ export function BrandLockup({ className = '' }) {
           no longer fit and this mark ran off the right edge instead of MENU/HOME
           clipping. max-sm drops the floor further, since this mark is decorative and
           the nav buttons are the ones that have to stay full size. */}
-      <PresconLogo className="w-[clamp(3.4rem,4.6vw,5.8rem)] max-sm:w-[2.1rem]" />
-      {/* A single straight copper stroke, standing in for a "/" the way a plain divider
+      <PresconLogo className="w-[clamp(4.2rem,5.7vw,7.2rem)] max-sm:w-[min(2.1rem,8.6vw)]" />
+      {/* A single straight white stroke, standing in for a "/" the way a plain divider
           would, rather than italicised at the blade angle.
 
           The bar is sized to sit fully inside this span's own height rather than
@@ -114,8 +114,8 @@ export function BrandLockup({ className = '' }) {
           4.4em only matched the band at its 4.4rem ceiling (wide desktops); everywhere
           the clamp sat lower — laptops, tablets, landscape phones — the bar hung past
           the band and into the top of every screen's content. */}
-      <span aria-hidden="true" className="mx-[0.3em] flex h-[var(--chrome-top)] items-center max-sm:mx-[0.08em] max-[373px]:hidden">
-        <span className="h-[calc(var(--chrome-top)*0.93)] w-[3px] [background:var(--copper-gradient)]" />
+      <span aria-hidden="true" className="mx-[0.3em] flex h-[var(--chrome-top)] items-center max-sm:mx-[0.08em]">
+        <span className="h-[calc(var(--chrome-top)*0.93)] w-[max(3px,0.13vw)] bg-white" />
       </span>
       {/* Below 373px (the oldest iPhone SE's 320px and the 360px Androids included —
           at exactly 360px the mark still ran 10px off the right edge) even a legible-sized
@@ -124,7 +124,11 @@ export function BrandLockup({ className = '' }) {
           lines of real type, not a mark that reads fine tiny. Dropped instead: the
           logo + slash alone still say "Prescon" and fit comfortably, and the full
           lockup is one tap away on every other screen in the app. */}
-      <Wordmark corner className="w-[clamp(6.4rem,8.8vw,11rem)] max-sm:w-[3.8rem] max-[373px]:hidden" />
+      <Wordmark
+        corner
+        gradient
+        className="w-[clamp(9rem,12.5vw,15.5rem)] max-sm:w-[min(3.8rem,15.6vw)]"
+      />
     </div>
   );
 }

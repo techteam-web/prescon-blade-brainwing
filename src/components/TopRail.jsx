@@ -56,7 +56,7 @@ return (
     style={{ padding: 'var(--screen-margin)' }}
   >
     <div className="flex h-full flex-col justify-between">
-      <div className="flex items-start justify-between gap-[2em] max-[300px]:gap-[0.5em]">
+      <div className="flex items-start justify-between gap-[2em] max-[420px]:gap-[0.75em] max-[300px]:gap-[0.5em]">
         {/* The two places anyone ever wants to get back to. The section index is
             deliberately NOT here: it belongs to the menu, where it orders the list,
             and repeating it beside the controls made the rail read as a breadcrumb. */}

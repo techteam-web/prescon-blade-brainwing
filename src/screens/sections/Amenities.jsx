@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
 import { Screen } from '../../layout/Screen';
-import { SectionTitle } from './SectionShell';
 import { ArrowIcon } from '../../components/Icons';
 import { getRender } from '../../data/renders';
 import { AMENITY_GALLERY, AMENITY_PANEL_BY_RENDER } from '../../data/gallery';
@@ -319,12 +318,8 @@ export function Amenities() {
           <span />
 
           <div className="flex items-end justify-between gap-[2em] max-md:justify-end">
-            <div className="pointer-events-auto flex flex-col items-start gap-[0.9em]">
-              {/* Moved down to sit left-bottom, clear of the busy top edge of the
-                  render. Plain text now — no chip backdrop, no pager ticks beneath it —
-                  carrying the copper gradient itself instead of flat cream. */}
-              <SectionTitle id="amenities" bold gradient />
-            </div>
+            {/* Title removed from the bottom-left corner by request. */}
+            <span />
 
             <div className="pointer-events-auto flex items-center gap-[1.4em]">
               <span className="whitespace-nowrap text-caption tabular-nums tracking-[0.3em] text-blade-cream/75">
